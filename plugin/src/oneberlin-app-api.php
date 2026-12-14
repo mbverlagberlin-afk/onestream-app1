@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.8.1
+ * Version: 1.8.2
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -452,6 +452,10 @@ function obapi_plan( $uid ) {
 }
 
 /* ===== Web-Player: eine Vollseite für Radio, Alben, Hörbücher (Shortcode [oneberlin_player]) ===== */
+add_action( 'wp_head', function () {
+	echo '<style id="obp-nobar">.oneradio-bar{display:none!important}body{padding-bottom:0!important}</style>';
+}, 99 );
+
 add_shortcode( 'oneberlin_player', function () {
 	$uid   = get_current_user_id();
 	$plan  = $uid ? obapi_plan( $uid ) : 'guest';
@@ -468,33 +472,33 @@ add_shortcode( 'oneberlin_player', function () {
 	ob_start();
 	?>
 <style id="obp-css">
-#obp{position:relative;width:100%;max-width:1400px;margin:24px auto;height:min(84vh,880px);min-height:560px;border-radius:14px;overflow:hidden;background:#121212;color:#fff;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:230px 1fr;grid-template-rows:1fr auto;grid-template-areas:"nav main" "bar bar"}
+#obp{position:relative;width:100%;max-width:1400px;margin:24px auto;height:min(84vh,880px);min-height:560px;border-radius:14px;overflow:hidden;background:#fff;color:#1a1a1a;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:230px 1fr;grid-template-rows:1fr auto;grid-template-areas:"nav main" "bar bar"}
 #obp *{box-sizing:border-box}
 #obp a{color:inherit;text-decoration:none}
 #obp button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-#obp .nav{grid-area:nav;background:#000;padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+#obp .nav{grid-area:nav;background:#f6f6f6;padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
 #obp .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;padding:4px 10px 16px}
 #obp .brand img{width:34px;height:34px;border-radius:8px;object-fit:contain;background:#14213A}
-#obp .nav button,#obp .nav a.pl{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;color:#b3b3b3;font-weight:700;font-size:15px;text-align:left;width:100%}
-#obp .nav button:hover,#obp .nav a.pl:hover{color:#fff}
-#obp .nav button.on{color:#fff;background:#1f1f1f}
+#obp .nav button,#obp .nav a.pl{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;color:#666;font-weight:700;font-size:15px;text-align:left;width:100%}
+#obp .nav button:hover,#obp .nav a.pl:hover{color:#000}
+#obp .nav button.on{color:#000;background:#efefef}
 #obp .nav .sp{flex:1}
-#obp .nav .back{font-size:13px;color:#b3b3b3;padding:10px 12px}
-#obp .main{grid-area:main;overflow:auto;background:linear-gradient(#1c1c1c,#121212 280px);margin:8px 8px 0 0;border-radius:10px;padding:0 24px 40px;scroll-behavior:smooth}
-#obp .top{position:sticky;top:0;z-index:3;background:rgba(18,18,18,.92);backdrop-filter:blur(8px);padding:16px 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#obp .chip{background:#2a2a2a;padding:8px 16px;border-radius:20px;font-size:14px;font-weight:600}
+#obp .nav .back{font-size:13px;color:#666;padding:10px 12px}
+#obp .main{grid-area:main;overflow:auto;background:linear-gradient(#f0f0f0,#fff 280px);margin:8px 8px 0 0;border-radius:10px;padding:0 24px 40px;scroll-behavior:smooth}
+#obp .top{position:sticky;top:0;z-index:3;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);padding:16px 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#obp .chip{background:#e4e4e4;padding:8px 16px;border-radius:20px;font-size:14px;font-weight:600}
 #obp .chip.on{background:#D4AF37;color:#121212}
-#obp .who{margin-left:auto;font-size:13px;color:#b3b3b3}
+#obp .who{margin-left:auto;font-size:13px;color:#666}
 #obp .who a{color:#D4AF37;font-weight:700}
 #obp h2{font-size:24px;font-weight:800;margin:26px 0 12px}
 #obp .row{display:flex;gap:16px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
-#obp .card{flex:none;width:170px;height:226px;border-radius:12px;position:relative;overflow:hidden;background:#1f1f1f;cursor:pointer}
+#obp .card{flex:none;width:170px;height:226px;border-radius:12px;position:relative;overflow:hidden;background:#efefef;cursor:pointer}
 #obp .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #obp .card.logo img{object-fit:contain;padding:18px 18px 56px}
 #obp .card:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
 #obp .card b{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;font-size:15px;line-height:1.2}
-#obp .feat{display:flex;align-items:center;gap:14px;border-radius:10px;background:#1f1f1f;cursor:pointer;margin-top:8px;padding:10px 14px;max-width:420px}
-#obp .feat:hover{background:#2a2a2a}
+#obp .feat{display:flex;align-items:center;gap:14px;border-radius:10px;background:#efefef;cursor:pointer;margin-top:8px;padding:10px 14px;max-width:420px}
+#obp .feat:hover{background:#e4e4e4}
 #obp .feat img{width:52px;height:52px;border-radius:8px;object-fit:contain;background:#14213A;flex:none}
 #obp .feat .live{display:none}
 #obp .feat .pbtn{margin-left:auto;width:40px;height:40px;font-size:16px}
@@ -503,30 +507,30 @@ add_shortcode( 'oneberlin_player', function () {
 #obp .hd{display:flex;gap:22px;align-items:flex-end;padding-top:22px}
 #obp .hd img{width:200px;height:200px;border-radius:8px;object-fit:cover;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #obp .hd h1{font-size:clamp(28px,4vw,48px);margin:6px 0;line-height:1.05}
-#obp .hd p{margin:0;color:#b3b3b3}
+#obp .hd p{margin:0;color:#666}
 #obp .trk{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:8px;cursor:pointer}
-#obp .trk:hover{background:#2a2a2a}
-#obp .trk.on b{color:#D4AF37}
-#obp .trk em{font-style:normal;color:#b3b3b3;text-align:center}
-#obp .trk span{color:#b3b3b3;font-size:13px}
-#obp input.q{width:100%;max-width:520px;height:46px;border-radius:24px;border:0;background:#fff;color:#121212;padding:0 20px;font-size:16px}
-#obp .note{color:#b3b3b3;font-size:14px;line-height:1.6}
+#obp .trk:hover{background:#e4e4e4}
+#obp .trk.on b{color:#9a7a14}
+#obp .trk em{font-style:normal;color:#666;text-align:center}
+#obp .trk span{color:#666;font-size:13px}
+#obp input.q{width:100%;max-width:520px;height:46px;border-radius:24px;border:0;background:#f0f0f0;color:#121212;padding:0 20px;border:1px solid #ddd;font-size:16px}
+#obp .note{color:#666;font-size:14px;line-height:1.6}
 #obp .btn{display:inline-flex;align-items:center;min-height:42px;padding:0 24px;border-radius:24px;background:#D4AF37;color:#121212!important;font-weight:800;margin:8px 8px 0 0}
 #obp .btn.v{background:#5B4BFF;color:#fff!important}
-#obp .bar{grid-area:bar;background:#000;padding:10px 16px;display:grid;grid-template-columns:1fr 2fr 1fr;gap:16px;align-items:center;min-height:78px}
+#obp .bar{grid-area:bar;background:#f6f6f6;padding:10px 16px;display:grid;grid-template-columns:1fr 2fr 1fr;gap:16px;align-items:center;min-height:78px}
 #obp .bm{display:flex;gap:12px;align-items:center;min-width:0}
-#obp .bm img{width:56px;height:56px;border-radius:6px;object-fit:cover;background:#1f1f1f;flex:none}
+#obp .bm img{width:56px;height:56px;border-radius:6px;object-fit:cover;background:#efefef;flex:none}
 #obp .bm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#obp .bm span{display:block;font-size:12px;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#obp .bm span{display:block;font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #obp .bc{display:flex;flex-direction:column;align-items:center;gap:6px}
 #obp .bc .ctl{display:flex;gap:18px;align-items:center}
-#obp .bc .ctl button{font-size:18px;color:#b3b3b3}
-#obp .bc .ctl button:hover{color:#fff}
-#obp .bc .pp{width:40px;height:40px;border-radius:50%;background:#fff;color:#000!important;font-size:16px}
-#obp .pr{display:flex;gap:10px;align-items:center;width:100%;max-width:560px;font-size:11px;color:#b3b3b3}
+#obp .bc .ctl button{font-size:18px;color:#666}
+#obp .bc .ctl button:hover{color:#000}
+#obp .bc .pp{width:40px;height:40px;border-radius:50%;background:#1a1a1a;color:#fff!important;font-size:16px}
+#obp .pr{display:flex;gap:10px;align-items:center;width:100%;max-width:560px;font-size:11px;color:#666}
 #obp .pr input{flex:1;accent-color:#D4AF37}
-#obp .ad{font-size:11px;color:#b3b3b3;text-align:right}
-#obp .vote{background:#fff;color:#1a1a1a;border-radius:12px;padding:20px;margin-top:14px}
+#obp .ad{font-size:11px;color:#666;text-align:right}
+#obp .vote{background:#f6f6f6;color:#1a1a1a;border-radius:12px;padding:20px;margin-top:14px}
 #obp .vote *{color:inherit}
 #obp .tabs{display:none}
 @media(max-width:820px){
