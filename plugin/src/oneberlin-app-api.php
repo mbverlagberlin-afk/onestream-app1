@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -327,6 +327,44 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+/* ---------- Streaming-Seite im Spotify-Aufbau (gleiches Layout wie die App) ---------- */
+add_action( 'wp_head', function () {
+	if ( ! is_page( 221332 ) ) {
+		return;
+	}
+	echo '<style id="obapi-look">'
+	. '.obs-app{--g:#D4AF37;--soft:#B9C6E3;background:linear-gradient(180deg,#0B1F44,#081530)!important;border-radius:16px;padding:10px!important;color:#fff}'
+	. '.obs-app .obs-top{display:flex!important;align-items:center;gap:16px;padding:6px 8px 12px!important}'
+	. '.obs-app .obs-search{flex:1;max-width:520px;margin:0 auto}'
+	. '.obs-app .obs-search input{background:#fff!important;color:#111!important;border-radius:999px!important;border:0!important;padding:11px 18px!important}'
+	. '.obs-app .obs-premium-cta{background:#5B4BFF!important;color:#fff!important;border-radius:999px!important;font-weight:700;padding:9px 16px!important}'
+	. '.obs-app .obs-tabs{display:flex!important;gap:8px;overflow-x:auto;padding:4px 8px 12px!important}'
+	. '.obs-app .obs-tabs button{background:rgba(255,255,255,.09)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:8px 16px!important;font-size:14px!important;font-weight:600;white-space:nowrap}'
+	. '.obs-app .obs-tabs button.is-on{background:#fff!important;color:#081530!important}'
+	. '.obs-app .obs-view{background:rgba(255,255,255,.04);border-radius:14px;padding:18px 18px 24px!important}'
+	. '.obs-app .obs-sec-head h2,.obs-app .obs-sec-head h3{font-size:22px!important;font-weight:800!important;letter-spacing:-.2px}'
+	. '.obs-app .obs-sec-head a{color:var(--soft)!important;font-size:13px;font-weight:700}'
+	. '.obs-app .obs-card{background:rgba(255,255,255,.05)!important;border-radius:10px!important;padding:12px!important;transition:background .15s}'
+	. '.obs-app .obs-card:hover{background:rgba(255,255,255,.13)!important}'
+	. '.obs-app .obs-card img{border-radius:8px!important;box-shadow:0 8px 20px rgba(0,0,0,.35)}'
+	. '.obs-app .obs-card strong{font-size:15px!important;font-weight:700}'
+	. '.obs-app .obs-card-meta,.obs-app .obs-card small,.obs-app .obs-card span{color:var(--soft)}'
+	. '.obs-app .obs-btn{background:var(--g)!important;color:#081530!important;border:0!important;border-radius:999px!important;font-weight:800}'
+	. '@media(min-width:900px){'
+	. '.obs-app{display:grid!important;grid-template-columns:240px minmax(0,1fr);grid-template-areas:"side top" "side main" "side live";gap:10px 12px;align-items:start}'
+	. '.obs-app .obs-top{grid-area:top}'
+	. '.obs-app .obs-tabs{grid-area:side;flex-direction:column!important;overflow:visible;position:sticky;top:90px;background:rgba(0,0,0,.28);border-radius:14px;padding:12px!important;gap:2px}'
+	. '.obs-app .obs-tabs button{background:transparent!important;color:var(--soft)!important;border-radius:8px!important;text-align:left;padding:11px 14px!important;font-size:15px!important}'
+	. '.obs-app .obs-tabs button:hover{color:#fff!important}'
+	. '.obs-app .obs-tabs button.is-on{background:rgba(255,255,255,.12)!important;color:#fff!important}'
+	. '.obs-app .obs-genres{grid-area:side;display:none}'
+	. '.obs-app .obs-view{grid-area:main}'
+	. '.obs-app .obs-radio-live{grid-area:live}'
+	. '.obs-app .obs-grid.obs-row{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}'
+	. '}'
+	. '</style>';
+}, 99 );
 
 function obapi_secret() {
 	return wp_salt( 'auth' ) . 'obapi';
