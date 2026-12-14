@@ -136,4 +136,34 @@ add_action( 'rest_api_init', function () {
 			return array( 'id' => $id, 'meta_keys' => $keys, 'taxonomies' => get_object_taxonomies( 'attachment' ), 'track' => $id ? obapi_track( $id ) : null );
 		},
 	) );
+	register_rest_route( 'oneberlin-app/v1', '/discover', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function () {
+			global $wpdb;
+			$out = array( 'post_types' => array(), 'taxonomies' => array(), 'options' => array(), 'samples' => array() );
+			foreach ( array( 'obs_track', 'obs_audiobook', 'obs_podcast' ) as $pt ) {
+				$out['post_types'][ $pt ] = (int) wp_count_posts( $pt )->publish;
+				$posts = get_posts( array( 'post_type' => $pt, 'posts_per_page' => 2, 'post_status' => 'publish' ) );
+				foreach ( $posts as $p ) {
+					$meta = array();
+					foreach ( get_post_meta( $p->ID ) as $k => $v ) {
+						$meta[ $k ] = mb_substr( (string) $v[0], 0, 200 );
+					}
+					$out['samples'][ $pt ][] = array( 'id' => $p->ID, 'title' => $p->post_title, 'parent' => $p->post_parent, 'meta' => $meta, 'tax' => get_object_taxonomies( $pt ) );
+				}
+			}
+			foreach ( get_taxonomies( array(), 'names' ) as $t ) {
+				if ( 0 === strpos( $t, 'obs' ) || false !== stripos( $t, 'album' ) || false !== stripos( $t, 'artist' ) ) {
+					$out['taxonomies'][ $t ] = (int) wp_count_terms( array( 'taxonomy' => $t ) );
+				}
+			}
+			$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'obs\\_%' OR option_name LIKE 'oneradio%' OR option_name LIKE 'onestream%' OR option_name LIKE '%album%' LIMIT 80" );
+			foreach ( $names as $n ) {
+				$v = get_option( $n );
+				$out['options'][ $n ] = ( false !== stripos( $n, 'album' ) ) ? mb_substr( wp_json_encode( $v ), 0, 1500 ) : gettype( $v );
+			}
+			return $out;
+		},
+	) );
 } );
