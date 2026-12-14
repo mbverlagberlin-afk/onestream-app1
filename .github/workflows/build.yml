@@ -33,6 +33,15 @@ jobs:
           if [ -n "$TAG" ]; then V="${TAG#v}"; else V="0.1.0"; fi
           echo "name=$V" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: App-Symbol aus der Mediathek laden
+        run: |
+          set -e
+          curl -fsSL -o /tmp/icon.jpg "https://oneberlinmedia.de/wp-content/uploads/2026/12/OneStream-App-Icon.jpg"
+          R=app/src/main/res
+          IM=$(command -v magick || command -v convert || { sudo apt-get install -y imagemagick >/dev/null; command -v convert; })
+          mkdir -p $R/drawable-nodpi
+          $IM /tmp/icon.jpg -crop 640x640+192+192 +repage -resize 330x330 -background "#0B1B3F" -gravity center -extent 432x432 PNG32:$R/drawable-nodpi/ic_foreground_img.png
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n<background android:drawable="@color/ic_background" />\n<foreground android:drawable="@drawable/ic_foreground_img" />\n</adaptive-icon>\n' > $R/mipmap-anydpi-v26/ic_launcher.xml
       - name: APK bauen
         run: gradle :app:assembleRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=$(( ${{ github.run_number }} + 100 )) --no-daemon
       - name: Dateien umbenennen

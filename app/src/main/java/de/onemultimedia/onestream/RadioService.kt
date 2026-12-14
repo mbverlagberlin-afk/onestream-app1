@@ -61,11 +61,13 @@ class RadioService : Service() {
         private const val NOTIF_ID = 1
 
         fun start(ctx: Context) {
+            if (TrackState.active) TrackService.send(ctx, TrackService.STOP)
             val i = Intent(ctx, RadioService::class.java).setAction(ACTION_PLAY)
             ctx.startForegroundService(i)
         }
 
         fun stop(ctx: Context) {
+            if (!RadioState.playing) return
             ctx.startService(Intent(ctx, RadioService::class.java).setAction(ACTION_STOP))
         }
     }
