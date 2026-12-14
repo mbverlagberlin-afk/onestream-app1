@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.OneStream" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#07122C</item>
+        <item name="android:navigationBarColor">#12295A</item>
+        <item name="android:windowBackground">#07122C</item>
+    </style>
+</resources>

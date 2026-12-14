@@ -1,1 +1,3 @@
-# onestream-app1
+# OneStream
+
+Android-App für OneBerlinRadio (live) und OneStream von OneBerlinMedia.
