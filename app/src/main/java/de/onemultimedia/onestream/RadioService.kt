@@ -178,7 +178,7 @@ class RadioService : Service() {
             mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
             mp.setDataSource(this, Uri.parse(now.src!!))
             mp.setOnCompletionListener { done.countDown() }
-            mp.setOnErrorListener { _, _, _ -> done.countDown(); true }
+            mp.setOnErrorListener { _, w, e -> RadioState.update(status = "Wiedergabefehler ($w/$e) – neuer Versuch …"); done.countDown(); true }
             mp.prepare()
             val elapsed = (System.currentTimeMillis() - now.fetchedAt) / 1000.0
             val target = ((now.offset + elapsed) * 1000).toInt()
@@ -190,8 +190,9 @@ class RadioService : Service() {
                 updateNotification(now)
             }
             while (running && !done.await(1, java.util.concurrent.TimeUnit.SECONDS)) { /* wartet bis das Stück endet */ }
-        } catch (_: Exception) {
-            sleep(2000)
+        } catch (e: Exception) {
+            RadioState.update(status = "Fehler: " + (e.message ?: e.javaClass.simpleName).take(80))
+            sleep(4000)
         } finally {
             try { mp.release() } catch (_: Exception) {}
             if (player === mp) player = null

@@ -263,7 +263,6 @@ class MainActivity : Activity() {
         Thread {
             val n = Radio.fetchNow()
             if (n != null && !RadioState.playing) { RadioState.show = n.show; RadioState.track(n.title, n.artist, n.album, n.cover, n.next) }
-            stationList = Radio.stations()
             runOnUiThread { render() }
         }.start()
     }
@@ -291,13 +290,6 @@ class MainActivity : Activity() {
                 box.addView(sectionTitle("Hörbücher"))
                 box.addView(posterRow(Library.books.map { b -> Poster(b.cover, b.title, false) { openBook(b) } }))
             } else if (f == "Hörbücher") box.addView(para("Hörbücher werden geladen …"))
-        }
-        if (on("Radio")) {
-            box.addView(sectionTitle("Sender"))
-            val st = ArrayList<Poster>()
-            st.add(Poster(Radio.LOGO, "OneBerlinRadio", true) { select(2) })
-            stationList.forEach { s -> st.add(Poster(s.logo, s.name, true) { playStation(s) }) }
-            box.addView(posterRow(st))
         }
         if (f == "Podcasts") {
             box.addView(sectionTitle("Podcasts"))
@@ -558,8 +550,6 @@ class MainActivity : Activity() {
         card.addView(radioNext)
         content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         if (showAds) addAd()
-        stationBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(stationBox)
         scheduleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(scheduleBox)
         shownCover = ""
@@ -569,9 +559,8 @@ class MainActivity : Activity() {
                 val n = Radio.fetchNow()
                 if (n != null) { RadioState.show = n.show; RadioState.track(n.title, n.artist, n.album, n.cover, n.next) }
             }
-            val stations = Radio.stations()
             val slots = Radio.schedule()
-            runOnUiThread { if (radioView) { renderStations(stations); renderSchedule(slots) } }
+            runOnUiThread { if (radioView) { renderSchedule(slots) } }
         }.start()
     }
 
@@ -593,30 +582,6 @@ class MainActivity : Activity() {
         radioNext?.text = if (RadioState.next.isEmpty()) "" else "Als Nächstes: " + RadioState.next.joinToString("  •  ")
         val c = radioImg()
         if (c != shownCover) { shownCover = c; radioCover?.let { Img.load(it, c, 600) } }
-    }
-
-    private fun renderStations(list: List<Radio.Station>) {
-        val box = stationBox ?: return
-        box.removeAllViews()
-        box.addView(sectionTitle("Sender"))
-        data class Tile(val name: String, val sub: String, val logo: String, val go: () -> Unit)
-        val tiles = ArrayList<Tile>()
-        tiles.add(Tile("OneBerlinRadio", "Live · dein Programm", Radio.LOGO) { toggleRadio() })
-        list.forEach { s -> tiles.add(Tile(s.name, s.desc.ifEmpty { "Live-Radio" }, s.logo) { playStation(s) }) }
-        tiles.chunked(3).forEach { trio ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            trio.forEach { t ->
-                val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setOnClickListener { t.go() } }
-                val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; background = round(surface2, 10); setPadding(dp(10), dp(10), dp(10), dp(10)) }
-                c.addView(img, LinearLayout.LayoutParams(-1, dp(96)))
-                Img.load(img, t.logo, 300)
-                c.addView(TextView(this).apply { text = t.name; textSize = 13f; setTypeface(null, Typeface.BOLD); setTextColor(white); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(6), 0, 0) })
-                c.addView(TextView(this).apply { text = t.sub; textSize = 11f; setTextColor(soft); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
-                row.addView(c, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(8)) })
-            }
-            repeat(3 - trio.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { setMargins(dp(4), 0, dp(4), 0) }) }
-            box.addView(row)
-        }
     }
 
     private fun playStation(s: Radio.Station) {

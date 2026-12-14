@@ -57,6 +57,7 @@ class TrackService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun toast(m: String) { Handler(Looper.getMainLooper()).post { android.widget.Toast.makeText(this, m, android.widget.Toast.LENGTH_LONG).show() } }
     fun position(): Int = if (prepared) mp?.currentPosition ?: 0 else 0
     fun duration(): Int = if (prepared) mp?.duration ?: 0 else 0
 
@@ -100,9 +101,9 @@ class TrackService : Service() {
             p.setDataSource(t.url)
             p.setOnPreparedListener { prepared = true; it.start(); TrackState.playing = true; TrackState.changed(); refresh() }
             p.setOnCompletionListener { next() }
-            p.setOnErrorListener { _, _, _ -> next(); true }
+            p.setOnErrorListener { _, w, e -> toast("Abspielen nicht möglich ($w/$e)"); TrackState.playing = false; TrackState.changed(); refresh(); true }
             p.prepareAsync()
-        } catch (_: Exception) { next() }
+        } catch (e: Exception) { toast("Fehler: " + (e.message ?: "unbekannt").take(60)); return }
         TrackState.playing = true; TrackState.changed(); refresh()
     }
 
