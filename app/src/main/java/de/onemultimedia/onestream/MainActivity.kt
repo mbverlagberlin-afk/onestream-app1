@@ -48,6 +48,7 @@ class MainActivity : Activity() {
     private val navLabels = ArrayList<TextView>()
     private var tab = 0
     private var update: Updater.Update? = null
+    private var autoUpdating = false
     private val ui = Handler(Looper.getMainLooper())
     private var detail = false
     private var radioView = false
@@ -93,7 +94,15 @@ class MainActivity : Activity() {
         Thread { Ads.refresh(this) }.start()
         Thread {
             val u = Updater.check(this)
-            if (u != null) runOnUiThread { update = u; if (tab == 4) select(4) }
+            if (u != null) runOnUiThread {
+                update = u
+                // Automatisch laden und installieren, sobald Android es erlaubt und gerade nichts läuft
+                if (packageManager.canRequestPackageInstalls() && !RadioState.playing && !TrackState.active && !autoUpdating) {
+                    autoUpdating = true
+                    toast("Update ${u.version} wird geladen …")
+                    Updater.begin(this, u, { }) { autoUpdating = false; toast("Das Update konnte nicht geladen werden.") }
+                } else if (tab == 0 && !detail) select(0) else if (tab == 4) select(4)
+            }
         }.start()
         select(0)
         ui.post(object : Runnable {
@@ -247,6 +256,11 @@ class MainActivity : Activity() {
         hs.addView(chips)
         top.addView(hs, LinearLayout.LayoutParams(0, -2, 1f))
         content.addView(top)
+        update?.let { u ->
+            content.addView(bigButton("Neue Version ${u.version} jetzt installieren") {
+                Updater.begin(this, u, { toast(it) }) { toast("Das Update konnte nicht geladen werden.") }
+            })
+        }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(box)
         fun render() { if (homeView && !detail) renderHome(box) }
