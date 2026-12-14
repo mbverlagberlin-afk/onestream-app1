@@ -28,10 +28,21 @@ object RadioState {
     @Volatile var playing = false
     @Volatile var status = ""
     @Volatile var show = ""
+    @Volatile var title = ""
+    @Volatile var artist = ""
+    @Volatile var album = ""
+    @Volatile var cover = ""
+    @Volatile var next: List<String> = emptyList()
     var onChange: (() -> Unit)? = null
     private val main = Handler(Looper.getMainLooper())
     fun update(playing: Boolean = this.playing, status: String = this.status, show: String = this.show) {
         this.playing = playing; this.status = status; this.show = show
+        main.post { onChange?.invoke() }
+    }
+
+    /** Titel, Künstler, Album und Cover des laufenden Stücks. */
+    fun track(title: String, artist: String, album: String, cover: String, next: List<String>) {
+        this.title = title; this.artist = artist; this.album = album; this.cover = cover; this.next = next
         main.post { onChange?.invoke() }
     }
 }
@@ -44,7 +55,8 @@ class RadioService : Service() {
     companion object {
         const val ACTION_PLAY = "play"
         const val ACTION_STOP = "stop"
-        private const val NOW = "https://oneberlinmedia.de/wp-json/oneradio/v1/now"
+        private const val NOW = "https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now"
+        private const val NOW_FALLBACK = "https://oneberlinmedia.de/wp-json/oneradio/v1/now"
         private const val CHANNEL = "radio"
         private const val NOTIF_ID = 1
 
@@ -75,7 +87,7 @@ class RadioService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun notification(text: String): Notification {
+    private fun notification(text: String, sub: String = "", cover: android.graphics.Bitmap? = null): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Radio", NotificationManager.IMPORTANCE_LOW))
@@ -84,8 +96,9 @@ class RadioService : Service() {
         val stop = PendingIntent.getService(this, 1, Intent(this, RadioService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle("OneBerlinRadio")
-            .setContentText(text)
+            .setContentTitle(text)
+            .setContentText(sub.ifEmpty { "OneBerlinRadio" })
+            .apply { if (cover != null) setLargeIcon(cover) }
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, "Stopp", stop).build())
@@ -95,7 +108,7 @@ class RadioService : Service() {
 
     private fun startRadio() {
         running = true
-        val n = notification("Live")
+        val n = notification("OneBerlinRadio – live")
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         else startForeground(NOTIF_ID, n)
         wake = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "onestream:radio").apply { acquire(6 * 3600 * 1000L) }
@@ -136,20 +149,9 @@ class RadioService : Service() {
         focusRequest = null
     }
 
-    private class Now(val show: String, val src: String?, val offset: Double, val fetchedAt: Long)
-
-    private fun fetchNow(): Now? = try {
-        val c = URL(NOW).openConnection() as HttpURLConnection
-        c.connectTimeout = 8000; c.readTimeout = 8000
-        c.setRequestProperty("Cache-Control", "no-cache")
-        val j = JSONObject(c.inputStream.bufferedReader().readText())
-        val cur = j.optJSONObject("current")
-        Now(j.optString("show", ""), cur?.optString("src")?.takeIf { it.startsWith("https://") }, cur?.optDouble("offset", 0.0) ?: 0.0, System.currentTimeMillis())
-    } catch (_: Exception) { null }
-
     private fun loop() {
         while (running) {
-            val now = fetchNow()
+            val now = Radio.fetchNow()
             if (now == null) {
                 RadioState.update(status = "Keine Verbindung – ich versuche es weiter …")
                 sleep(5000); continue
@@ -164,7 +166,7 @@ class RadioService : Service() {
 
     private fun sleep(ms: Long) { try { Thread.sleep(ms) } catch (_: InterruptedException) {} }
 
-    private fun playOne(now: Now) {
+    private fun playOne(now: Radio.Now) {
         val done = CountDownLatch(1)
         val mp = MediaPlayer()
         player = mp
@@ -181,7 +183,8 @@ class RadioService : Service() {
                 if (target > 0) mp.seekTo(target)
                 mp.start()
                 RadioState.update(status = "Live", show = now.show)
-                updateNotification(now.show.ifEmpty { "Live" })
+                RadioState.track(now.title, now.artist, now.album, now.cover, now.next)
+                updateNotification(now)
             }
             while (running && !done.await(1, java.util.concurrent.TimeUnit.SECONDS)) { /* wartet bis das Stück endet */ }
         } catch (_: Exception) {
@@ -192,8 +195,13 @@ class RadioService : Service() {
         }
     }
 
-    private fun updateNotification(text: String) {
-        getSystemService(NotificationManager::class.java).notify(NOTIF_ID, notification(text))
+    private fun updateNotification(now: Radio.Now) {
+        val title = now.title.ifEmpty { now.show.ifEmpty { "Live" } }
+        val sub = listOf(now.artist, now.album).filter { it.isNotEmpty() }.joinToString(" · ")
+        Thread {
+            val bmp = if (now.cover.isNotEmpty()) Radio.image(now.cover) else null
+            getSystemService(NotificationManager::class.java).notify(NOTIF_ID, notification(title, sub, bmp))
+        }.start()
     }
 
     override fun onDestroy() {
