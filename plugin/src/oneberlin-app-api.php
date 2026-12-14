@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -223,6 +223,12 @@ add_action( 'rest_api_init', function () {
 				$data = array( 'tracks' => $tracks, 'genres' => get_terms( array( 'taxonomy' => 'obs_genre', 'fields' => 'names', 'hide_empty' => false ) ) );
 				set_transient( 'obapi_catalog_v3', $data, 10 * MINUTE_IN_SECONDS );
 			}
+			$hidden = (array) get_option( 'obapi_hidden_albums', array() );
+			if ( $hidden ) {
+				$data['tracks'] = array_values( array_filter( $data['tracks'], function ( $t ) use ( $hidden ) {
+					return ! in_array( $t['album'], $hidden, true );
+				} ) );
+			}
 			if ( ! $logged ) {
 				foreach ( $data['tracks'] as $i => $t ) {
 					$data['tracks'][ $i ]['url'] = '';
@@ -297,6 +303,28 @@ add_action( 'rest_api_init', function () {
 			return $resp;
 		},
 	) );
+} );
+
+/* ---------- Einstellungen: welche Alben in der App erscheinen ---------- */
+add_action( 'admin_menu', function () {
+	add_options_page( 'OneStream App', 'OneStream App', 'manage_options', 'obapi-albums', function () {
+		global $wpdb;
+		if ( isset( $_POST['obapi_n'] ) && wp_verify_nonce( $_POST['obapi_n'], 'obapi_albums' ) && current_user_can( 'manage_options' ) ) {
+			$show = isset( $_POST['show'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['show'] ) ) : array();
+			$all  = isset( $_POST['all'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['all'] ) ) : array();
+			update_option( 'obapi_hidden_albums', array_values( array_diff( $all, $show ) ) );
+			delete_transient( 'obapi_catalog_v3' );
+			echo '<div class="updated"><p>Gespeichert.</p></div>';
+		}
+		$hidden = (array) get_option( 'obapi_hidden_albums', array() );
+		$albums = $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = '_obs_album' AND pm.meta_value <> '' AND p.post_type = 'obs_track' AND p.post_status = 'publish' ORDER BY meta_value" );
+		echo '<div class="wrap"><h1>OneStream App – Alben</h1><p>Nur angehakte Alben erscheinen in der App. Neue Alben sind automatisch angehakt.</p><form method="post">';
+		wp_nonce_field( 'obapi_albums', 'obapi_n' );
+		foreach ( $albums as $a ) {
+			echo '<input type="hidden" name="all[]" value="' . esc_attr( $a ) . '"><p><label><input type="checkbox" name="show[]" value="' . esc_attr( $a ) . '"' . checked( ! in_array( $a, $hidden, true ), true, false ) . '> ' . esc_html( $a ) . '</label></p>';
+		}
+		echo '<p><button class="button button-primary">Speichern</button></p></form></div>';
+	} );
 } );
 
 function obapi_secret() {
