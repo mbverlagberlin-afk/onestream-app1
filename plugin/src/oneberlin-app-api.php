@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.2.1
+ * Version: 1.3.0
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -206,28 +206,51 @@ add_action( 'rest_api_init', function () {
 		'permission_callback' => '__return_true',
 		'callback'            => function ( WP_REST_Request $r ) {
 			$logged = (bool) obapi_auth( $r );
-			$data   = get_transient( 'obapi_catalog_v3' );
+			$data   = get_transient( 'obapi_catalog_v4' );
 			if ( ! is_array( $data ) ) {
-				$ids = get_posts( array( 'post_type' => 'obs_track', 'post_status' => 'publish', 'posts_per_page' => 500, 'fields' => 'ids', 'orderby' => 'date', 'order' => 'DESC' ) );
-				if ( $ids ) {
-					update_postmeta_cache( $ids );
-					_prime_post_caches( $ids, false, true );
-				}
 				$tracks = array();
-				foreach ( $ids as $pid ) {
-					$t = obapi_track_post( $pid );
-					if ( '' !== $t['url'] ) {
+				$albums = get_posts( array( 'post_type' => 'obs_album', 'post_status' => 'publish', 'posts_per_page' => 200, 'orderby' => 'date', 'order' => 'DESC' ) );
+				foreach ( $albums as $al ) {
+					$ids = get_post_meta( $al->ID, '_obs_album_tracks', true );
+					$ids = is_array( $ids ) ? array_map( 'intval', $ids ) : array();
+					if ( ! $ids ) {
+						continue;
+					}
+					update_postmeta_cache( $ids );
+					$thumb  = get_post_thumbnail_id( $al->ID );
+					$cover  = $thumb ? (string) wp_get_attachment_image_url( $thumb, 'large' ) : '';
+					$artist = (string) get_post_meta( $al->ID, '_obs_artist', true );
+					$year   = (string) get_post_meta( $al->ID, '_obs_year', true );
+					$name   = html_entity_decode( get_the_title( $al ), ENT_QUOTES, 'UTF-8' );
+					$n      = 0;
+					foreach ( $ids as $tid ) {
+						if ( 'obs_track' !== get_post_type( $tid ) || 'publish' !== get_post_status( $tid ) ) {
+							continue;
+						}
+						$t = obapi_track_post( $tid );
+						if ( '' === $t['url'] ) {
+							continue;
+						}
+						$n++;
+						$t['album']       = $name;
+						$t['no']          = $n;
+						$t['album_cover'] = $cover;
+						if ( '' === $t['artist'] ) {
+							$t['artist'] = $artist;
+						}
+						if ( '' === $t['year'] ) {
+							$t['year'] = $year;
+						}
+						if ( '' === $t['cover'] ) {
+							$t['cover'] = $cover;
+						}
 						$tracks[] = $t;
 					}
 				}
-				$data = array( 'tracks' => $tracks, 'genres' => get_terms( array( 'taxonomy' => 'obs_genre', 'fields' => 'names', 'hide_empty' => false ) ) );
-				set_transient( 'obapi_catalog_v3', $data, 10 * MINUTE_IN_SECONDS );
-			}
-			$hidden = (array) get_option( 'obapi_hidden_albums', array() );
-			if ( $hidden ) {
-				$data['tracks'] = array_values( array_filter( $data['tracks'], function ( $t ) use ( $hidden ) {
-					return ! in_array( $t['album'], $hidden, true );
-				} ) );
+				$data = array( 'tracks' => $tracks, 'genres' => array_values( array_unique( array_merge( array(), ...array_map( function ( $t ) {
+					return $t['genres'];
+				}, $tracks ) ) ) ) );
+				set_transient( 'obapi_catalog_v4', $data, 10 * MINUTE_IN_SECONDS );
 			}
 			if ( ! $logged ) {
 				foreach ( $data['tracks'] as $i => $t ) {
@@ -243,7 +266,7 @@ add_action( 'rest_api_init', function () {
 } );
 
 add_action( 'save_post', function () {
-	delete_transient( 'obapi_catalog_v3' );
+	delete_transient( 'obapi_catalog_v4' );
 } );
 
 
@@ -303,28 +326,6 @@ add_action( 'rest_api_init', function () {
 			return $resp;
 		},
 	) );
-} );
-
-/* ---------- Einstellungen: welche Alben in der App erscheinen ---------- */
-add_action( 'admin_menu', function () {
-	add_options_page( 'OneStream App', 'OneStream App', 'manage_options', 'obapi-albums', function () {
-		global $wpdb;
-		if ( isset( $_POST['obapi_n'] ) && wp_verify_nonce( $_POST['obapi_n'], 'obapi_albums' ) && current_user_can( 'manage_options' ) ) {
-			$show = isset( $_POST['show'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['show'] ) ) : array();
-			$all  = isset( $_POST['all'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['all'] ) ) : array();
-			update_option( 'obapi_hidden_albums', array_values( array_diff( $all, $show ) ) );
-			delete_transient( 'obapi_catalog_v3' );
-			echo '<div class="updated"><p>Gespeichert.</p></div>';
-		}
-		$hidden = (array) get_option( 'obapi_hidden_albums', array() );
-		$albums = $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = '_obs_album' AND pm.meta_value <> '' AND p.post_type = 'obs_track' AND p.post_status = 'publish' ORDER BY meta_value" );
-		echo '<div class="wrap"><h1>OneStream App – Alben</h1><p>Nur angehakte Alben erscheinen in der App. Neue Alben sind automatisch angehakt.</p><form method="post">';
-		wp_nonce_field( 'obapi_albums', 'obapi_n' );
-		foreach ( $albums as $a ) {
-			echo '<input type="hidden" name="all[]" value="' . esc_attr( $a ) . '"><p><label><input type="checkbox" name="show[]" value="' . esc_attr( $a ) . '"' . checked( ! in_array( $a, $hidden, true ), true, false ) . '> ' . esc_html( $a ) . '</label></p>';
-		}
-		echo '<p><button class="button button-primary">Speichern</button></p></form></div>';
-	} );
 } );
 
 function obapi_secret() {

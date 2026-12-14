@@ -9,7 +9,7 @@ import java.net.URLEncoder
 
 data class Track(
     val id: Int, val title: String, val artist: String, val album: String, val no: Int, val year: String,
-    val genres: List<String>, val cover: String, val url: String, val length: Int,
+    val genres: List<String>, val cover: String, val url: String, val length: Int, val albumCover: String = "",
 )
 
 data class Album(val name: String, val artist: String, val year: String, val cover: String, val tracks: List<Track>, val genres: List<String>)
@@ -95,7 +95,7 @@ object Library {
             val g = o.optJSONArray("genres")
             tracks.add(Track(
                 o.optInt("id"), o.optString("title"), o.optString("artist"), o.optString("album"), o.optInt("no"), o.optString("year"),
-                (0 until (g?.length() ?: 0)).map { g!!.getString(it) }, o.optString("cover"), o.optString("url"), o.optInt("length"),
+                (0 until (g?.length() ?: 0)).map { g!!.getString(it) }, o.optString("cover"), o.optString("url"), o.optInt("length"), o.optString("album_cover"),
             ))
         }
         // Reihenfolge der Alben: das neueste zuerst (der Katalog kommt nach Datum absteigend)
@@ -103,7 +103,7 @@ object Library {
         albums = grouped.map { (name, ts) ->
             val sorted = ts.sortedWith(compareBy({ if (it.no == 0) 999 else it.no }, { it.title }))
             Album(name, sorted.map { it.artist }.filter { it.isNotEmpty() }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: "",
-                sorted.firstOrNull { it.year.isNotEmpty() }?.year ?: "", sorted.firstOrNull { it.cover.isNotEmpty() }?.cover ?: "", sorted,
+                sorted.firstOrNull { it.year.isNotEmpty() }?.year ?: "", sorted.firstOrNull { it.albumCover.isNotEmpty() }?.albumCover ?: sorted.firstOrNull { it.cover.isNotEmpty() }?.cover ?: "", sorted,
                 sorted.flatMap { it.genres }.distinct())
         }
         val gs = j.optJSONArray("genres")
