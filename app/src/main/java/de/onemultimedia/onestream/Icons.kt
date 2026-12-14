@@ -10,7 +10,7 @@ import android.graphics.drawable.Drawable
 
 /** Eigene Symbole, gezeichnet in einem 24x24-Raster (keine Emojis, wirkt wie bei den großen Apps). */
 class Icon(private val kind: Kind, private var tint: Int) : Drawable() {
-    enum class Kind { HOME, SEARCH, RADIO, PERSON, PLAY, PAUSE, NEXT, PREV, DOWN, BACK, LOCK, STOP, PODCAST }
+    enum class Kind { HOME, SEARCH, RADIO, PERSON, PLAY, PAUSE, NEXT, PREV, DOWN, BACK, LOCK, STOP, PODCAST, STAR }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
@@ -62,6 +62,16 @@ class Icon(private val kind: Kind, private var tint: Int) : Drawable() {
                 c.drawArc(RectF(5.5f, 7.5f, 18.5f, 18f), 0f, 180f, false, line)
                 c.drawLine(12f, 18f, 12f, 21.5f, line)
                 c.drawLine(8.5f, 21.5f, 15.5f, 21.5f, line)
+            }
+            Kind.STAR -> {
+                val p = Path()
+                for (i in 0 until 10) {
+                    val r = if (i % 2 == 0) 10f else 4.4f
+                    val a = Math.toRadians(-90.0 + i * 36.0)
+                    val x = (12 + r * Math.cos(a)).toFloat(); val y = (12.5 + r * Math.sin(a)).toFloat()
+                    if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+                }
+                p.close(); c.drawPath(p, fill)
             }
             Kind.STOP -> c.drawRoundRect(RectF(6f, 6f, 18f, 18f), 2f, 2f, fill)
             Kind.NEXT -> {

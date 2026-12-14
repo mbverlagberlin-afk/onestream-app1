@@ -29,11 +29,11 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
 
-    private val bg = Color.parseColor("#081530")
-    private val surface = Color.parseColor("#14213A")
-    private val surface2 = Color.parseColor("#1E2A43")
+    private val bg = Color.parseColor("#121212")
+    private val surface = Color.parseColor("#1F1F1F")
+    private val surface2 = Color.parseColor("#2A2A2A")
     private val teal = Color.parseColor("#D4AF37")
-    private val soft = Color.parseColor("#B9C6E3")
+    private val soft = Color.parseColor("#B3B3B3")
     private val white = Color.WHITE
 
     private lateinit var body: FrameLayout
@@ -52,6 +52,9 @@ class MainActivity : Activity() {
     private var detail = false
     private var radioView = false
     private var homeView = false
+    private var homeFilter = "Alle"
+    private var homeFilterReset = false
+    private var stationList: List<Radio.Station> = emptyList()
 
     // Radio-Ansicht
     private var radioCover: ImageView? = null
@@ -72,7 +75,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Img.init(this)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#0B1F44"), Color.parseColor("#081530"))) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
         root.setOnApplyWindowInsetsListener { v, insets ->
             @Suppress("DEPRECATION")
             v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
@@ -112,8 +115,8 @@ class MainActivity : Activity() {
     // ---------- Gerüst ----------
 
     private fun buildNav(): View {
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.parseColor("#060F26")) }
-        val items = listOf(Icon.Kind.HOME to "Start", Icon.Kind.SEARCH to "Suche", Icon.Kind.RADIO to "Radio", Icon.Kind.PODCAST to "Podcasts", Icon.Kind.PERSON to "Konto")
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.parseColor("#0A0A0A")) }
+        val items = listOf(Icon.Kind.HOME to "Start", Icon.Kind.SEARCH to "Suche", Icon.Kind.RADIO to "Radio", Icon.Kind.STAR to "Premium")
         items.forEachIndexed { i, (k, l) ->
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setOnClickListener { detail = false; select(i) } }
             val ic = ImageView(this).apply { setImageDrawable(Icon(k, soft)) }
@@ -126,7 +129,7 @@ class MainActivity : Activity() {
         return bar
     }
 
-    private val navKinds = listOf(Icon.Kind.HOME, Icon.Kind.SEARCH, Icon.Kind.RADIO, Icon.Kind.PODCAST, Icon.Kind.PERSON)
+    private val navKinds = listOf(Icon.Kind.HOME, Icon.Kind.SEARCH, Icon.Kind.RADIO, Icon.Kind.STAR)
 
     private fun buildMini(): View {
         mini = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = round(surface2, 10); visibility = View.GONE }
@@ -162,6 +165,7 @@ class MainActivity : Activity() {
     private fun select(i: Int) {
         tab = i; radioView = false; homeView = false
         navIcons.forEachIndexed { k, v -> v.setImageDrawable(Icon(navKinds[k], if (k == i) white else soft)) }
+        homeFilterReset = false
         navLabels.forEachIndexed { k, t -> t.setTextColor(if (k == i) white else soft); t.setTypeface(null, if (k == i) Typeface.BOLD else Typeface.NORMAL) }
         val sv = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(24)) }
@@ -171,7 +175,7 @@ class MainActivity : Activity() {
             0 -> showHome()
             1 -> showSearch()
             2 -> showRadio()
-            3 -> showPodcasts()
+            3 -> showPremium()
             4 -> showAccount()
         }
     }
@@ -216,132 +220,171 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------- Start ----------
+    // ---------- Start (Aufbau wie bei Spotify) ----------
 
     private fun showHome() {
         homeView = true
-        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        val hello = when { hour < 5 -> "Gute Nacht"; hour < 11 -> "Guten Morgen"; hour < 18 -> "Guten Tag"; else -> "Guten Abend" }
-        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        head.addView(TextView(this).apply { text = hello; textSize = 22f; setTypeface(null, Typeface.BOLD); setTextColor(white) }, LinearLayout.LayoutParams(0, -2, 1f))
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val loggedIn = Session.loggedIn(this)
         val av = TextView(this).apply {
-            text = if (Session.loggedIn(this@MainActivity)) Session.name(this@MainActivity).take(1).uppercase().ifEmpty { "•" } else ""
-            textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(bg); gravity = Gravity.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(teal) }
+            text = if (loggedIn) Session.name(this@MainActivity).take(1).uppercase().ifEmpty { "•" } else ""
+            textSize = 17f; setTypeface(null, Typeface.BOLD); setTextColor(bg); gravity = Gravity.CENTER
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (loggedIn) teal else surface2) }
             setOnClickListener { select(4) }
         }
-        if (!Session.loggedIn(this)) av.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null)
-        head.addView(av, LinearLayout.LayoutParams(dp(38), dp(38)))
-        content.addView(head)
-
-        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val sections = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(grid, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
-        content.addView(sections)
-
-        fun render() {
-            if (!homeView || detail) return
-            renderQuick(grid)
-            renderSections(sections)
+        if (!loggedIn) { av.setPadding(dp(9), dp(9), dp(9), dp(9)); av.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(surface2) }; av.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null) }
+        top.addView(av, LinearLayout.LayoutParams(dp(40), dp(40)))
+        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(10), 0, 0, 0) }
+        listOf("Alle", "Alben", "Radio", "Podcasts", "Hörbücher").forEach { t ->
+            val on = homeFilter == t
+            chips.addView(TextView(this).apply {
+                text = t; textSize = 14f; setTextColor(if (on) bg else white); setTypeface(null, if (on) Typeface.BOLD else Typeface.NORMAL)
+                background = round(if (on) teal else surface2, 20); setPadding(dp(16), dp(8), dp(16), dp(8))
+                setOnClickListener { homeFilter = t; select(0) }
+            }, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(8) })
         }
+        hs.addView(chips)
+        top.addView(hs, LinearLayout.LayoutParams(0, -2, 1f))
+        content.addView(top)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(box)
+        fun render() { if (homeView && !detail) renderHome(box) }
         val cached = Library.loadCached(this)
         render()
         Thread {
             val r = Library.load(this)
+            val b = Library.loadBooks(this)
             runOnUiThread {
-                if (r.ok) render()
-                else if (!cached) { sections.removeAllViews(); sections.addView(para(r.message)); sections.addView(smallButton("Erneut versuchen") { select(0) }) }
+                if (r.ok || b) render()
+                if (!r.ok && !cached) { box.addView(para(r.message)); box.addView(smallButton("Erneut versuchen") { select(0) }) }
             }
         }.start()
         Thread {
             val n = Radio.fetchNow()
             if (n != null && !RadioState.playing) { RadioState.show = n.show; RadioState.track(n.title, n.artist, n.album, n.cover, n.next) }
-            runOnUiThread { if (homeView && !detail) renderQuick(grid) }
+            stationList = Radio.stations()
+            runOnUiThread { render() }
         }.start()
     }
 
-    private fun renderQuick(grid: LinearLayout) {
-        grid.removeAllViews()
-        val tiles = ArrayList<View>()
-        tiles.add(quickTile(radioImg(), "OneBerlinRadio live", true) { select(2) })
-        Library.albums.take(5).forEach { a -> tiles.add(quickTile(a.cover, a.name, false) { openAlbum(a) }) }
-        tiles.chunked(2).forEach { pair ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            pair.forEach { row.addView(it, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }) }
-            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-            grid.addView(row)
-        }
-    }
-
-    private fun quickTile(cover: String, name: String, live: Boolean, onClick: () -> Unit): View {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = round(surface2, 8); clipToOutline = true; setOnClickListener { onClick() } }
-        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(surface) }
-        box.addView(img, LinearLayout.LayoutParams(dp(48), dp(48)))
-        if (live && cover.isEmpty()) img.setImageDrawable(Icon(Icon.Kind.RADIO, bg).also { img.setPadding(dp(14), dp(14), dp(14), dp(14)) })
-        else Img.load(img, cover, 150)
-        box.addView(TextView(this).apply { text = name; textSize = 13f; setTypeface(null, Typeface.BOLD); setTextColor(white); maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(dp(10), 0, dp(8), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
-        return box
-    }
-
-    private fun renderSections(box: LinearLayout) {
+    private fun renderHome(box: LinearLayout) {
         box.removeAllViews()
-        // Radio-Karte
-        box.addView(sectionTitle("Jetzt im Radio"))
-        box.addView(radioCard())
+        val f = homeFilter
+        fun on(x: String) = f == "Alle" || f == x
+        if (on("Radio")) box.addView(radioFeature())
         if (showAds) addAdTo(box)
-        if (Library.albums.isEmpty()) {
-            if (!Library.loaded) box.addView(para("Alben werden geladen …"))
-            return
+        if (on("Alben")) {
+            if (Library.albums.isNotEmpty()) {
+                box.addView(sectionTitle("Alben"))
+                box.addView(posterRow(Library.albums.map { a -> Poster(a.cover, a.name, false) { openAlbum(a) } }))
+                if (f == "Alben") {
+                    Library.genres.filter { g -> Library.albums.any { g in it.genres } }.forEach { g ->
+                        box.addView(sectionTitle(g))
+                        box.addView(posterRow(Library.albums.filter { g in it.genres }.map { a -> Poster(a.cover, a.name, false) { openAlbum(a) } }))
+                    }
+                }
+            } else if (f == "Alben") box.addView(para(if (Library.loaded) "Noch keine Alben." else "Alben werden geladen …"))
         }
-        box.addView(sectionTitle("Alben für dich"))
-        box.addView(carousel(Library.albums))
-        val shownGenres = Library.genres.filter { g -> Library.albums.any { g in it.genres } }
-        shownGenres.forEachIndexed { i, g ->
-            box.addView(sectionTitle(g))
-            box.addView(carousel(Library.albums.filter { g in it.genres }))
-            if (showAds && i == 1) addAdTo(box)
+        if (on("Hörbücher")) {
+            if (Library.books.isNotEmpty()) {
+                box.addView(sectionTitle("Hörbücher"))
+                box.addView(posterRow(Library.books.map { b -> Poster(b.cover, b.title, false) { openBook(b) } }))
+            } else if (f == "Hörbücher") box.addView(para("Hörbücher werden geladen …"))
         }
-        if (showAds && shownGenres.size < 2) addAdTo(box)
+        if (on("Radio")) {
+            box.addView(sectionTitle("Sender"))
+            val st = ArrayList<Poster>()
+            st.add(Poster(Radio.LOGO, "OneBerlinRadio", true) { select(2) })
+            stationList.forEach { s -> st.add(Poster(s.logo, s.name, true) { playStation(s) }) }
+            box.addView(posterRow(st))
+        }
+        if (f == "Podcasts") {
+            box.addView(sectionTitle("Podcasts"))
+            box.addView(emptyCard("Hier erscheinen bald Podcasts", "Neue Sendungen findest du hier automatisch, sobald sie veröffentlicht sind."))
+        }
     }
 
-    private fun radioCard(): View {
-        val card = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = round(surface, 12); setPadding(dp(12), dp(12), dp(12), dp(12)); setOnClickListener { select(2) } }
-        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; background = round(surface2, 8); clipToOutline = true }
-        card.addView(img, LinearLayout.LayoutParams(dp(64), dp(64)))
-        Img.load(img, radioImg(), 250)
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, dp(8), 0) }
-        col.addView(TextView(this).apply { text = "● LIVE"; textSize = 11f; setTypeface(null, Typeface.BOLD); setTextColor(teal); letterSpacing = 0.1f })
-        col.addView(TextView(this).apply { text = RadioState.title.ifEmpty { "OneBerlinRadio" }; textSize = 17f; setTypeface(null, Typeface.BOLD); setTextColor(white); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
-        col.addView(TextView(this).apply { text = RadioState.artist.ifEmpty { RadioState.show.ifEmpty { "Dein Programm, live" } }; textSize = 13f; setTextColor(soft); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
-        card.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
-        val play = ImageView(this).apply {
-            setImageDrawable(Icon(if (RadioState.playing) Icon.Kind.STOP else Icon.Kind.PLAY, bg)); setPadding(dp(11), dp(11), dp(11), dp(11))
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(teal) }
-            setOnClickListener { toggleRadio() }
-        }
-        card.addView(play, LinearLayout.LayoutParams(dp(46), dp(46)))
-        return card
-    }
+    private class Poster(val img: String, val title: String, val logo: Boolean, val go: () -> Unit)
 
-    private fun carousel(list: List<Album>): View {
-        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false }
+    /** Große Kachel mit Titel auf dem Bild, wie bei Spotify. */
+    private fun posterRow(items: List<Poster>): View {
+        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        list.forEach { a ->
-            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setOnClickListener { openAlbum(a) } }
-            val img = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; background = round(surface, 8); clipToOutline = true }
-            c.addView(img, LinearLayout.LayoutParams(dp(120), dp(120)))
-            Img.load(img, a.cover, 350)
-            c.addView(TextView(this).apply { text = a.name; textSize = 14f; setTypeface(null, Typeface.BOLD); setTextColor(white); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(8), 0, 0) })
-            c.addView(TextView(this).apply { text = listOf(a.artist, a.year).filter { it.isNotEmpty() }.joinToString(" · "); textSize = 12f; setTextColor(soft); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
-            row.addView(c, LinearLayout.LayoutParams(dp(120), -2).apply { rightMargin = dp(12) })
+        items.forEach { p ->
+            val fr = FrameLayout(this).apply { background = round(if (p.logo) surface2 else surface, 12); clipToOutline = true; setOnClickListener { p.go() } }
+            val iv = ImageView(this).apply { scaleType = if (p.logo) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP; if (p.logo) setPadding(dp(14), dp(14), dp(14), dp(40)) }
+            fr.addView(iv, FrameLayout.LayoutParams(-1, -1))
+            Img.load(iv, p.img, 400)
+            fr.addView(View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00000000, 0xCC000000.toInt())) }, FrameLayout.LayoutParams(-1, dp(84)).apply { gravity = Gravity.BOTTOM })
+            fr.addView(TextView(this).apply { text = p.title; textSize = 14f; setTypeface(null, Typeface.BOLD); setTextColor(white); maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(dp(10), 0, dp(10), dp(10)) },
+                FrameLayout.LayoutParams(-1, -2).apply { gravity = Gravity.BOTTOM })
+            row.addView(fr, LinearLayout.LayoutParams(dp(132), dp(176)).apply { rightMargin = dp(10) })
         }
         hs.addView(row)
         return hs
     }
 
+    private fun emptyCard(title: String, sub: String): View {
+        val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; background = round(surface, 12); setPadding(dp(20), dp(28), dp(20), dp(28)) }
+        card.addView(ImageView(this).apply { setImageDrawable(Icon(Icon.Kind.PODCAST, soft)) }, LinearLayout.LayoutParams(dp(36), dp(36)))
+        card.addView(TextView(this).apply { text = title; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(white); gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(2)) })
+        card.addView(TextView(this).apply { text = sub; textSize = 13f; setTextColor(soft); gravity = Gravity.CENTER })
+        return card
+    }
+
+    /** Große Radio-Kachel wie die Videokachel bei Spotify: Bild, LIVE-Marke, darunter Titel und Künstler. */
+    private fun radioFeature(): View {
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(18), 0, 0) }
+        val fr = FrameLayout(this).apply { background = round(surface2, 14); clipToOutline = true; setOnClickListener { select(2) } }
+        val iv = ImageView(this).apply { scaleType = if (RadioState.cover.isEmpty()) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP; if (RadioState.cover.isEmpty()) setPadding(dp(30), dp(20), dp(30), dp(20)) }
+        fr.addView(iv, FrameLayout.LayoutParams(-1, -1))
+        Img.load(iv, radioImg(), 700)
+        fr.addView(TextView(this).apply { text = "● LIVE"; textSize = 12f; setTypeface(null, Typeface.BOLD); setTextColor(white); background = round(0x99000000.toInt(), 8); setPadding(dp(10), dp(5), dp(10), dp(5)) },
+            FrameLayout.LayoutParams(-2, -2).apply { setMargins(dp(12), dp(12), 0, 0) })
+        val play = ImageView(this).apply {
+            setImageDrawable(Icon(if (RadioState.playing) Icon.Kind.STOP else Icon.Kind.PLAY, bg)); setPadding(dp(13), dp(13), dp(13), dp(13))
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(teal) }
+            setOnClickListener { toggleRadio() }
+        }
+        fr.addView(play, FrameLayout.LayoutParams(dp(50), dp(50)).apply { gravity = Gravity.BOTTOM or Gravity.END; setMargins(0, 0, dp(12), dp(12)) })
+        col.addView(fr, LinearLayout.LayoutParams(-1, dp(190)))
+        val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(2), dp(10), 0, 0) }
+        row.addView(TextView(this).apply { text = RadioState.title.ifEmpty { "OneBerlinRadio – live" }; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(white); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
+        row.addView(TextView(this).apply { text = RadioState.artist.ifEmpty { RadioState.show.ifEmpty { "Dein Programm, live" } }; textSize = 14f; setTextColor(soft); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
+        col.addView(row)
+        return col
+    }
+
+    // ---------- Premium ----------
+
+    private fun showPremium() {
+        content.addView(TextView(this).apply { text = "Premium"; textSize = 24f; setTypeface(null, Typeface.BOLD); setTextColor(white) })
+        val hero = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#5B4BFF"), Color.parseColor("#2B2370"))).apply { cornerRadius = dp(14).toFloat() }; setPadding(dp(18), dp(20), dp(18), dp(20)) }
+        hero.addView(TextView(this).apply { text = "Werbefrei hören"; textSize = 22f; setTypeface(null, Typeface.BOLD); setTextColor(white) })
+        hero.addView(TextView(this).apply { text = "Keine Werbung, dazu alle Hörbücher."; textSize = 14f; setTextColor(Color.parseColor("#E5E1FF")); setPadding(0, dp(4), 0, 0) })
+        content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        if (Session.isPremium(this)) content.addView(para("Du hast Premium. Danke!"))
+        else {
+            listOf("1 Monat" to "4,99 €", "6 Monate" to "24,99 €", "12 Monate" to "44,99 €").forEach { (n, pr) ->
+                val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = round(surface, 12); setPadding(dp(16), dp(14), dp(16), dp(14)); setOnClickListener { open("https://oneberlinmedia.de/premium/") } }
+                r.addView(TextView(this).apply { text = n; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(white) }, LinearLayout.LayoutParams(0, -2, 1f))
+                r.addView(TextView(this).apply { text = pr; textSize = 16f; setTextColor(teal); setTypeface(null, Typeface.BOLD) })
+                content.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+            }
+            content.addView(bigButton("Premium holen", Color.parseColor("#5B4BFF"), white) { open("https://oneberlinmedia.de/premium/") })
+        }
+        content.addView(para("Gast: nur Radio. Free: kostenloses Konto, alle Alben mit Werbung. Premium: ohne Werbung und mit Hörbüchern."))
+    }
+
     // ---------- Album ----------
 
-    private fun openAlbum(a: Album) {
+    private fun openBook(b: Audiobook) {
+        val tracks = b.chapters.mapIndexed { i, c -> Track(-(b.id * 100 + i + 1), c.title, b.artist, b.title, i + 1, "", emptyList(), b.cover, c.src, 0, b.cover) }
+        openAlbum(Album(b.title, b.artist, "", b.cover, tracks, emptyList()), "Hörbuch", "Kapitel", b.locked, b.text)
+    }
+
+    private fun openAlbum(a: Album, kind: String = "Album", unit: String = "Titel", locked: Boolean = false, text: String = "") {
         detail = true; homeView = false; radioView = false
         content.removeAllViews()
         val back = ImageView(this).apply { setImageDrawable(Icon(Icon.Kind.BACK, white)); setPadding(dp(6), dp(6), dp(6), dp(6)); setOnClickListener { detail = false; select(tab) } }
@@ -352,7 +395,7 @@ class MainActivity : Activity() {
         content.addView(TextView(this).apply { text = a.name; textSize = 20f; setTypeface(null, Typeface.BOLD); setTextColor(white); setPadding(0, dp(14), 0, 0) })
         content.addView(TextView(this).apply { text = a.artist; textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(white); setPadding(0, dp(4), 0, 0) })
         content.addView(TextView(this).apply {
-            text = listOf("Album", a.year, "${a.tracks.size} Titel").filter { it.isNotEmpty() }.joinToString(" · ")
+            text = listOf(kind, a.year, "${a.tracks.size} $unit").filter { it.isNotEmpty() }.joinToString(" · ")
             textSize = 13f; setTextColor(soft)
         })
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(14), 0, dp(8)) }
@@ -364,12 +407,18 @@ class MainActivity : Activity() {
         }
         bar.addView(play, LinearLayout.LayoutParams(dp(58), dp(58)))
         content.addView(bar)
-        if (!Session.loggedIn(this)) {
+        if (locked && Session.loggedIn(this)) {
+            content.addView(TextView(this).apply {
+                text = "Hörbücher gibt es mit Premium"; textSize = 13f; setTextColor(Color.parseColor("#9D93FF")); setTypeface(null, Typeface.BOLD); setPadding(0, 0, 0, dp(6))
+                setOnClickListener { open("https://oneberlinmedia.de/premium/") }
+            })
+        } else if (!Session.loggedIn(this)) {
             content.addView(TextView(this).apply {
                 text = "Zum Abspielen kostenlos anmelden"; textSize = 13f; setTextColor(teal); setTypeface(null, Typeface.BOLD); setPadding(0, 0, 0, dp(6))
                 setOnClickListener { detail = false; select(4) }
             })
         }
+        if (text.isNotEmpty()) content.addView(para(text))
         a.tracks.forEachIndexed { i, t ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
@@ -389,11 +438,13 @@ class MainActivity : Activity() {
 
     private fun playFrom(tracks: List<Track>, i: Int) {
         if (tracks.getOrNull(i)?.url.isNullOrEmpty()) {
-            AlertDialog.Builder(this)
-                .setTitle("Kostenlos anmelden")
-                .setMessage("Melde dich kostenlos an, dann kannst du alle Alben ganz hören.")
-                .setPositiveButton("Anmelden") { _, _ -> detail = false; select(4) }
-                .setNegativeButton("Später", null).show()
+            if (Session.loggedIn(this)) {
+                AlertDialog.Builder(this).setTitle("Mit Premium hören").setMessage("Hörbücher gibt es mit Premium, dazu ohne Werbung.")
+                    .setPositiveButton("Premium ansehen") { _, _ -> detail = false; select(3) }.setNegativeButton("Später", null).show()
+            } else {
+                AlertDialog.Builder(this).setTitle("Kostenlos anmelden").setMessage("Melde dich kostenlos an, dann kannst du alle Alben ganz hören.")
+                    .setPositiveButton("Anmelden") { _, _ -> detail = false; select(4) }.setNegativeButton("Später", null).show()
+            }
             return
         }
         TrackService.play(this, tracks, i)
@@ -568,18 +619,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------- Podcasts (vorbereitet) ----------
-
-    private fun showPodcasts() {
-        content.addView(TextView(this).apply { text = "Podcasts"; textSize = 22f; setTypeface(null, Typeface.BOLD); setTextColor(white) })
-        val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; background = round(surface, 12); setPadding(dp(20), dp(28), dp(20), dp(28)) }
-        card.addView(ImageView(this).apply { setImageDrawable(Icon(Icon.Kind.PODCAST, soft)) }, LinearLayout.LayoutParams(dp(40), dp(40)))
-        card.addView(TextView(this).apply { text = "Hier erscheinen bald Podcasts"; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(white); gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(2)) })
-        card.addView(TextView(this).apply { text = "Neue Sendungen findest du hier automatisch, sobald sie veröffentlicht sind."; textSize = 13f; setTextColor(soft); gravity = Gravity.CENTER })
-        content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
-        if (showAds) addAd()
-    }
-
     private fun playStation(s: Radio.Station) {
         TrackService.play(this, listOf(Track(-s.id, s.name, s.desc.ifEmpty { "Live-Radio" }, "", 0, "", emptyList(), s.logo, s.stream, 0)), 0)
     }
@@ -597,7 +636,7 @@ class MainActivity : Activity() {
             val live = today in s.days && nowMin >= min(s.start) && nowMin < min(s.end)
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                background = round(if (live) Color.parseColor("#1C2F5C") else surface, 10)
+                background = round(if (live) Color.parseColor("#2A2A2A") else surface, 10)
                 setPadding(dp(16), dp(12), dp(16), dp(12))
             }
             row.addView(TextView(this).apply { text = s.title + if (live) "  ● live" else ""; textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(if (live) teal else white) })

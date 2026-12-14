@@ -12,6 +12,9 @@ data class Track(
     val genres: List<String>, val cover: String, val url: String, val length: Int, val albumCover: String = "",
 )
 
+class Chapter(val title: String, val src: String)
+class Audiobook(val id: Int, val title: String, val artist: String, val cover: String, val text: String, val locked: Boolean, val chapters: List<Chapter>)
+
 data class Album(val name: String, val artist: String, val year: String, val cover: String, val tracks: List<Track>, val genres: List<String>)
 
 /** Anmeldung und Hörer-Stufe. */
@@ -33,9 +36,10 @@ object Library {
     @Volatile var albums: List<Album> = emptyList()
     @Volatile var genres: List<String> = emptyList()
     @Volatile var loaded = false
+    @Volatile var books: List<Audiobook> = emptyList()
 
     fun clear(ctx: Context? = null) {
-        albums = emptyList(); genres = emptyList(); loaded = false
+        albums = emptyList(); genres = emptyList(); books = emptyList(); loaded = false
         try { ctx?.let { File(it.filesDir, "catalog.json").delete() } } catch (_: Exception) {}
     }
 
@@ -85,6 +89,28 @@ object Library {
         }
         return Result(false, "Keine Verbindung zum Katalog. Bitte Internet prüfen.")
     }
+
+    /** Hörbücher mit Kapiteln. Ob jemand Premium hat, entscheidet dein Streaming-Plugin auf der Website. */
+    fun loadBooks(ctx: Context): Boolean = try {
+        val c = URL(BASE + "audiobooks").openConnection() as HttpURLConnection
+        c.connectTimeout = 8000; c.readTimeout = 15000
+        Session.token(ctx)?.let { c.setRequestProperty("Authorization", "Bearer $it") }
+        val j = JSONObject(c.inputStream.bufferedReader().readText())
+        val arr = j.getJSONArray("books")
+        val list = ArrayList<Audiobook>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val ch = o.optJSONArray("chapters")
+            list.add(Audiobook(o.optInt("id"), o.optString("title"), o.optString("artist"), o.optString("cover"), o.optString("text"), o.optBoolean("locked", true),
+                (0 until (ch?.length() ?: 0)).map { Chapter(ch!!.getJSONObject(it).optString("title"), ch.getJSONObject(it).optString("src")) }))
+        }
+        books = list
+        if (j.optString("source") == "catalog" && Session.loggedIn(ctx)) {
+            val prem = list.isNotEmpty() && list.any { !it.locked }
+            if (prem != Session.isPremium(ctx)) Session.save(ctx, Session.token(ctx) ?: "", Session.name(ctx), if (prem) "premium" else "free")
+        }
+        true
+    } catch (e: Exception) { false }
 
     private fun parse(text: String) {
         val j = JSONObject(text)

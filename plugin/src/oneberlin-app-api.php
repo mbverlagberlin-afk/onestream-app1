@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -334,15 +334,15 @@ add_action( 'wp_head', function () {
 		return;
 	}
 	echo '<style id="obapi-look">'
-	. '.obs-app{--g:#D4AF37;--soft:#B9C6E3;background:linear-gradient(180deg,#0B1F44,#081530)!important;border-radius:16px;padding:10px!important;color:#fff}'
+	. '.obs-app{--g:#D4AF37;--soft:#B9C6E3;background:#121212!important;border-radius:16px;padding:10px!important;color:#fff}'
 	. '.obs-app .obs-top{display:flex!important;align-items:center;gap:16px;padding:6px 8px 12px!important}'
 	. '.obs-app .obs-search{flex:1;max-width:520px;margin:0 auto}'
 	. '.obs-app .obs-search input{background:#fff!important;color:#111!important;border-radius:999px!important;border:0!important;padding:11px 18px!important}'
 	. '.obs-app .obs-premium-cta{background:#5B4BFF!important;color:#fff!important;border-radius:999px!important;font-weight:700;padding:9px 16px!important}'
 	. '.obs-app .obs-tabs{display:flex!important;gap:8px;overflow-x:auto;padding:4px 8px 12px!important}'
 	. '.obs-app .obs-tabs button{background:rgba(255,255,255,.09)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:8px 16px!important;font-size:14px!important;font-weight:600;white-space:nowrap}'
-	. '.obs-app .obs-tabs button.is-on{background:#fff!important;color:#081530!important}'
-	. '.obs-app .obs-view{background:rgba(255,255,255,.04);border-radius:14px;padding:18px 18px 24px!important}'
+	. '.obs-app .obs-tabs button.is-on{background:#fff!important;color:#121212!important}'
+	. '.obs-app .obs-view{background:#181818;border-radius:14px;padding:18px 18px 24px!important}'
 	. '.obs-app .obs-sec-head h2,.obs-app .obs-sec-head h3{font-size:22px!important;font-weight:800!important;letter-spacing:-.2px}'
 	. '.obs-app .obs-sec-head a{color:var(--soft)!important;font-size:13px;font-weight:700}'
 	. '.obs-app .obs-card{background:rgba(255,255,255,.05)!important;border-radius:10px!important;padding:12px!important;transition:background .15s}'
@@ -350,11 +350,11 @@ add_action( 'wp_head', function () {
 	. '.obs-app .obs-card img{border-radius:8px!important;box-shadow:0 8px 20px rgba(0,0,0,.35)}'
 	. '.obs-app .obs-card strong{font-size:15px!important;font-weight:700}'
 	. '.obs-app .obs-card-meta,.obs-app .obs-card small,.obs-app .obs-card span{color:var(--soft)}'
-	. '.obs-app .obs-btn{background:var(--g)!important;color:#081530!important;border:0!important;border-radius:999px!important;font-weight:800}'
+	. '.obs-app .obs-btn{background:var(--g)!important;color:#121212!important;border:0!important;border-radius:999px!important;font-weight:800}'
 	. '@media(min-width:900px){'
 	. '.obs-app{display:grid!important;grid-template-columns:240px minmax(0,1fr);grid-template-areas:"side top" "side main" "side live";gap:10px 12px;align-items:start}'
 	. '.obs-app .obs-top{grid-area:top}'
-	. '.obs-app .obs-tabs{grid-area:side;flex-direction:column!important;overflow:visible;position:sticky;top:90px;background:rgba(0,0,0,.28);border-radius:14px;padding:12px!important;gap:2px}'
+	. '.obs-app .obs-tabs{grid-area:side;flex-direction:column!important;overflow:visible;position:sticky;top:90px;background:#181818;border-radius:14px;padding:12px!important;gap:2px}'
 	. '.obs-app .obs-tabs button{background:transparent!important;color:var(--soft)!important;border-radius:8px!important;text-align:left;padding:11px 14px!important;font-size:15px!important}'
 	. '.obs-app .obs-tabs button:hover{color:#fff!important}'
 	. '.obs-app .obs-tabs button.is-on{background:rgba(255,255,255,.12)!important;color:#fff!important}'
@@ -365,6 +365,63 @@ add_action( 'wp_head', function () {
 	. '}'
 	. '</style>';
 }, 99 );
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'oneberlin-app/v1', '/audiobooks', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( WP_REST_Request $r ) {
+			$uid    = obapi_auth( $r );
+			$books  = array();
+			$source = 'fallback';
+			if ( $uid ) {
+				wp_set_current_user( $uid );
+				$res = rest_do_request( new WP_REST_Request( 'GET', '/onestream/v1/catalog' ) );
+				$d   = $res->get_data();
+				wp_set_current_user( 0 );
+				if ( 200 === $res->get_status() && is_array( $d ) && isset( $d['items']['audiobook'] ) ) {
+					$source = 'catalog';
+					foreach ( (array) $d['items']['audiobook'] as $b ) {
+						$ch = array();
+						foreach ( (array) ( $b['chapters'] ?? array() ) as $c ) {
+							$src = (string) ( $c['src'] ?? '' );
+							if ( 0 === strpos( $src, '/' ) ) {
+								$src = home_url( $src );
+							}
+							$ch[] = array( 'title' => (string) ( $c['title'] ?? '' ), 'src' => 0 === strpos( $src, 'https://' ) ? $src : '' );
+						}
+						$books[] = array(
+							'id'       => (int) ( $b['id'] ?? 0 ),
+							'title'    => (string) ( $b['title'] ?? '' ),
+							'artist'   => (string) ( $b['artist'] ?? '' ),
+							'cover'    => (string) ( $b['cover'] ?? '' ),
+							'text'     => wp_strip_all_tags( (string) ( $b['text'] ?? '' ) ),
+							'locked'   => ! empty( $b['locked'] ),
+							'chapters' => $ch,
+						);
+					}
+				}
+			}
+			if ( ! $books ) {
+				foreach ( get_posts( array( 'post_type' => 'obs_audiobook', 'post_status' => 'publish', 'posts_per_page' => 50 ) ) as $p ) {
+					$t = get_post_thumbnail_id( $p->ID );
+					$books[] = array(
+						'id'       => $p->ID,
+						'title'    => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
+						'artist'   => 'OneBerlin Records',
+						'cover'    => $t ? (string) wp_get_attachment_image_url( $t, 'large' ) : '',
+						'text'     => wp_strip_all_tags( get_the_excerpt( $p ) ),
+						'locked'   => true,
+						'chapters' => array(),
+					);
+				}
+			}
+			$resp = new WP_REST_Response( array( 'source' => $source, 'books' => $books ), 200 );
+			$resp->header( 'Cache-Control', 'no-store' );
+			return $resp;
+		},
+	) );
+} );
 
 function obapi_secret() {
 	return wp_salt( 'auth' ) . 'obapi';
