@@ -354,7 +354,7 @@ class MainActivity : Activity() {
         content.addView(TextView(this).apply { text = "Premium"; textSize = 24f; setTypeface(null, Typeface.BOLD); setTextColor(white) })
         val hero = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#5B4BFF"), Color.parseColor("#2B2370"))).apply { cornerRadius = dp(14).toFloat() }; setPadding(dp(18), dp(20), dp(18), dp(20)) }
         hero.addView(TextView(this).apply { text = "Werbefrei hören"; textSize = 22f; setTypeface(null, Typeface.BOLD); setTextColor(white) })
-        hero.addView(TextView(this).apply { text = "Keine Werbung, dazu alle Hörbücher."; textSize = 14f; setTextColor(Color.parseColor("#E5E1FF")); setPadding(0, dp(4), 0, 0) })
+        hero.addView(TextView(this).apply { text = "Alles ohne Werbung, dazu die Hörbücher."; textSize = 14f; setTextColor(Color.parseColor("#E5E1FF")); setPadding(0, dp(4), 0, 0) })
         content.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         if (Session.isPremium(this)) content.addView(para("Du hast Premium. Danke!"))
         else {
@@ -366,7 +366,7 @@ class MainActivity : Activity() {
             }
             content.addView(bigButton("Premium holen", Color.parseColor("#5B4BFF"), white) { open("https://oneberlinmedia.de/premium/") })
         }
-        content.addView(para("Gast: nur Radio. Free: kostenloses Konto, alle Alben mit Werbung. Premium: ohne Werbung und mit Hörbüchern."))
+        content.addView(para("Alle hören kostenlos, mit Werbung dazwischen. Mit Premium läuft alles ohne Werbung, dazu gibt es die Hörbücher."))
     }
 
     // ---------- Album ----------
@@ -399,15 +399,10 @@ class MainActivity : Activity() {
         }
         bar.addView(play, LinearLayout.LayoutParams(dp(58), dp(58)))
         content.addView(bar)
-        if (locked && Session.loggedIn(this)) {
+        if (locked) {
             content.addView(TextView(this).apply {
                 text = "Hörbücher gibt es mit Premium"; textSize = 13f; setTextColor(Color.parseColor("#9D93FF")); setTypeface(null, Typeface.BOLD); setPadding(0, 0, 0, dp(6))
                 setOnClickListener { open("https://oneberlinmedia.de/premium/") }
-            })
-        } else if (!Session.loggedIn(this)) {
-            content.addView(TextView(this).apply {
-                text = "Zum Abspielen kostenlos anmelden"; textSize = 13f; setTextColor(teal); setTypeface(null, Typeface.BOLD); setPadding(0, 0, 0, dp(6))
-                setOnClickListener { detail = false; select(4) }
             })
         }
         if (blurb.isNotEmpty()) content.addView(para(blurb))

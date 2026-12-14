@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -252,14 +252,9 @@ add_action( 'rest_api_init', function () {
 				}, $tracks ) ) ) ) );
 				set_transient( 'obapi_catalog_v4', $data, 10 * MINUTE_IN_SECONDS );
 			}
-			if ( ! $logged ) {
-				foreach ( $data['tracks'] as $i => $t ) {
-					$data['tracks'][ $i ]['url'] = '';
-				}
-			}
-			$data['locked'] = ! $logged;
+			$data['locked'] = false;
 			$resp = new WP_REST_Response( $data, 200 );
-			$resp->header( 'Cache-Control', $logged ? 'no-store' : 'public, max-age=120' );
+			$resp->header( 'Cache-Control', 'public, max-age=120' );
 			return $resp;
 		},
 	) );
