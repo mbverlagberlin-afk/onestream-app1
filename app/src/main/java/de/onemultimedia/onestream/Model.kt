@@ -2,6 +2,7 @@ package de.onemultimedia.onestream
 
 import android.content.Context
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -24,7 +25,7 @@ object Session {
     fun save(ctx: Context, token: String, name: String, plan: String) {
         prefs(ctx).edit().putString("token", token).putString("name", name).putString("plan", plan).apply()
     }
-    fun logout(ctx: Context) { prefs(ctx).edit().clear().apply(); Library.clear() }
+    fun logout(ctx: Context) { prefs(ctx).edit().clear().apply(); Library.clear(ctx) }
 }
 
 object Library {
@@ -33,52 +34,80 @@ object Library {
     @Volatile var genres: List<String> = emptyList()
     @Volatile var loaded = false
 
-    fun clear() { albums = emptyList(); genres = emptyList(); loaded = false }
+    fun clear(ctx: Context? = null) {
+        albums = emptyList(); genres = emptyList(); loaded = false
+        try { ctx?.let { File(it.filesDir, "catalog.json").delete() } } catch (_: Exception) {}
+    }
 
     class Result(val ok: Boolean, val message: String = "")
 
-    fun login(ctx: Context, user: String, pass: String): Result = try {
-        val c = URL(BASE + "login").openConnection() as HttpURLConnection
+    private fun post(path: String, body: String): HttpURLConnection {
+        val c = URL(BASE + path).openConnection() as HttpURLConnection
         c.requestMethod = "POST"; c.doOutput = true
-        c.connectTimeout = 10000; c.readTimeout = 10000
-        c.outputStream.use { it.write(("user=" + URLEncoder.encode(user, "UTF-8") + "&pass=" + URLEncoder.encode(pass, "UTF-8")).toByteArray()) }
+        c.connectTimeout = 8000; c.readTimeout = 12000
+        c.outputStream.use { it.write(body.toByteArray()) }
+        return c
+    }
+
+    fun login(ctx: Context, user: String, pass: String): Result = try {
+        val c = post("login", "user=" + URLEncoder.encode(user, "UTF-8") + "&pass=" + URLEncoder.encode(pass, "UTF-8"))
         if (c.responseCode == 200) {
             val j = JSONObject(c.inputStream.bufferedReader().readText())
             Session.save(ctx, j.getString("token"), j.optString("name"), j.optString("plan", "free"))
             Result(true)
         } else Result(false, "Anmeldung fehlgeschlagen. Bitte Benutzername oder E-Mail und Passwort prüfen.")
-    } catch (e: Exception) { Result(false, "Keine Verbindung. Bitte später erneut versuchen.") }
+    } catch (e: Exception) { Result(false, "Keine Verbindung. Bitte Internet prüfen und erneut versuchen.") }
 
-    /** Lädt den Katalog. Es erscheinen nur Titel, die einem Album zugeordnet sind. */
-    fun load(ctx: Context): Result {
-        val t = Session.token(ctx) ?: return Result(false, "Bitte anmelden.")
+    /** Zuerst der Zwischenspeicher (sofort sichtbar), danach frische Daten aus dem Netz. */
+    fun loadCached(ctx: Context): Boolean {
+        if (loaded) return true
         return try {
-            val c = URL(BASE + "catalog").openConnection() as HttpURLConnection
-            c.connectTimeout = 10000; c.readTimeout = 20000
-            c.setRequestProperty("Authorization", "Bearer $t")
-            if (c.responseCode == 401) { Session.logout(ctx); return Result(false, "Bitte erneut anmelden.") }
-            val j = JSONObject(c.inputStream.bufferedReader().readText())
-            val arr = j.getJSONArray("tracks")
-            val tracks = ArrayList<Track>()
-            for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                val g = o.optJSONArray("genres")
-                tracks.add(Track(
-                    o.optInt("id"), o.optString("title"), o.optString("artist"), o.optString("album"), o.optInt("no"), o.optString("year"),
-                    (0 until (g?.length() ?: 0)).map { g!!.getString(it) }, o.optString("cover"), o.optString("url"), o.optInt("length"),
-                ))
-            }
-            val grouped = tracks.filter { it.album.isNotEmpty() }.groupBy { it.album }
-            albums = grouped.map { (name, ts) ->
-                val sorted = ts.sortedWith(compareBy({ if (it.no == 0) 999 else it.no }, { it.title }))
-                Album(name, sorted.map { it.artist }.filter { it.isNotEmpty() }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: "",
-                    sorted.firstOrNull { it.year.isNotEmpty() }?.year ?: "", sorted.firstOrNull { it.cover.isNotEmpty() }?.cover ?: "", sorted,
-                    sorted.flatMap { it.genres }.distinct())
-            }.sortedBy { it.name.lowercase() }
-            val gs = j.optJSONArray("genres")
-            genres = (0 until (gs?.length() ?: 0)).map { gs!!.getString(it) }
-            loaded = true
-            Result(true)
-        } catch (e: Exception) { Result(false, "Der Katalog konnte nicht geladen werden.") }
+            val f = File(ctx.filesDir, "catalog.json")
+            if (!f.exists()) false else { parse(f.readText()); true }
+        } catch (_: Exception) { false }
+    }
+
+    /** Lädt den Katalog. Ohne Anmeldung nur zum Stöbern (ohne Abspiel-Adressen), mit Anmeldung zum Hören. */
+    fun load(ctx: Context): Result {
+        val t = Session.token(ctx)
+        var last: Exception? = null
+        repeat(2) {
+            try {
+                val c = URL(BASE + "catalog").openConnection() as HttpURLConnection
+                c.connectTimeout = 8000; c.readTimeout = 15000
+                if (t != null) c.setRequestProperty("Authorization", "Bearer $t")
+                if (c.responseCode == 401) { Session.logout(ctx); return Result(false, "Bitte erneut anmelden.") }
+                val text = c.inputStream.bufferedReader().readText()
+                parse(text)
+                try { File(ctx.filesDir, "catalog.json").writeText(text) } catch (_: Exception) {}
+                return Result(true)
+            } catch (e: Exception) { last = e }
+        }
+        return Result(false, "Keine Verbindung zum Katalog. Bitte Internet prüfen.")
+    }
+
+    private fun parse(text: String) {
+        val j = JSONObject(text)
+        val arr = j.getJSONArray("tracks")
+        val tracks = ArrayList<Track>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val g = o.optJSONArray("genres")
+            tracks.add(Track(
+                o.optInt("id"), o.optString("title"), o.optString("artist"), o.optString("album"), o.optInt("no"), o.optString("year"),
+                (0 until (g?.length() ?: 0)).map { g!!.getString(it) }, o.optString("cover"), o.optString("url"), o.optInt("length"),
+            ))
+        }
+        // Reihenfolge der Alben: das neueste zuerst (der Katalog kommt nach Datum absteigend)
+        val grouped = tracks.filter { it.album.isNotEmpty() }.groupBy { it.album }
+        albums = grouped.map { (name, ts) ->
+            val sorted = ts.sortedWith(compareBy({ if (it.no == 0) 999 else it.no }, { it.title }))
+            Album(name, sorted.map { it.artist }.filter { it.isNotEmpty() }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key ?: "",
+                sorted.firstOrNull { it.year.isNotEmpty() }?.year ?: "", sorted.firstOrNull { it.cover.isNotEmpty() }?.cover ?: "", sorted,
+                sorted.flatMap { it.genres }.distinct())
+        }
+        val gs = j.optJSONArray("genres")
+        genres = (0 until (gs?.length() ?: 0)).map { gs!!.getString(it) }
+        loaded = true
     }
 }

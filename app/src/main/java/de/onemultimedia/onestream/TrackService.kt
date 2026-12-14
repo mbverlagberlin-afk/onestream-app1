@@ -61,6 +61,7 @@ class TrackService : Service() {
     fun duration(): Int = if (prepared) mp?.duration ?: 0 else 0
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Img.init(this)
         when (intent?.action) {
             PLAY -> { ensureForeground(); startTrack() }
             TOGGLE -> toggle()

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -78,6 +78,17 @@ function obapi_track_post( $pid ) {
 
 /** Metadaten einer Audiodatei aus der Mediathek. */
 function obapi_track( $id ) {
+	$ck = 'obapi_t_' . (int) $id;
+	$hit = get_transient( $ck );
+	if ( is_array( $hit ) ) {
+		return $hit;
+	}
+	$out = obapi_track_uncached( $id );
+	set_transient( $ck, $out, HOUR_IN_SECONDS );
+	return $out;
+}
+
+function obapi_track_uncached( $id ) {
 	$pid = obapi_curated( $id );
 	if ( $pid ) {
 		$t = obapi_track_post( $pid );
@@ -161,47 +172,6 @@ add_action( 'rest_api_init', function () {
 			return $resp;
 		},
 	) );
-	register_rest_route( 'oneberlin-app/v1', '/meta-debug', array(
-		'methods'             => 'GET',
-		'permission_callback' => '__return_true',
-		'callback'            => function () {
-			$res  = rest_do_request( new WP_REST_Request( 'GET', '/oneradio/v1/now' ) );
-			$data = $res->get_data();
-			$id   = obapi_token_id( $data['current']['src'] ?? '' );
-			$keys = $id ? array_keys( get_post_meta( $id ) ) : array();
-			return array( 'id' => $id, 'meta_keys' => $keys, 'taxonomies' => get_object_taxonomies( 'attachment' ), 'track' => $id ? obapi_track( $id ) : null );
-		},
-	) );
-	register_rest_route( 'oneberlin-app/v1', '/discover', array(
-		'methods'             => 'GET',
-		'permission_callback' => '__return_true',
-		'callback'            => function () {
-			global $wpdb;
-			$out = array( 'post_types' => array(), 'taxonomies' => array(), 'options' => array(), 'samples' => array() );
-			foreach ( array( 'obs_track', 'obs_audiobook', 'obs_podcast' ) as $pt ) {
-				$out['post_types'][ $pt ] = (int) wp_count_posts( $pt )->publish;
-				$posts = get_posts( array( 'post_type' => $pt, 'posts_per_page' => 2, 'post_status' => 'publish' ) );
-				foreach ( $posts as $p ) {
-					$meta = array();
-					foreach ( get_post_meta( $p->ID ) as $k => $v ) {
-						$meta[ $k ] = mb_substr( (string) $v[0], 0, 200 );
-					}
-					$out['samples'][ $pt ][] = array( 'id' => $p->ID, 'title' => $p->post_title, 'parent' => $p->post_parent, 'meta' => $meta, 'tax' => get_object_taxonomies( $pt ) );
-				}
-			}
-			foreach ( get_taxonomies( array(), 'names' ) as $t ) {
-				if ( 0 === strpos( $t, 'obs' ) || false !== stripos( $t, 'album' ) || false !== stripos( $t, 'artist' ) ) {
-					$out['taxonomies'][ $t ] = (int) wp_count_terms( array( 'taxonomy' => $t ) );
-				}
-			}
-			$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'obs\\_%' OR option_name LIKE 'oneradio%' OR option_name LIKE 'onestream%' OR option_name LIKE '%album%' LIMIT 80" );
-			foreach ( $names as $n ) {
-				$v = get_option( $n );
-				$out['options'][ $n ] = ( false !== stripos( $n, 'album' ) ) ? mb_substr( wp_json_encode( $v ), 0, 1500 ) : gettype( $v );
-			}
-			return $out;
-		},
-	) );
 	register_rest_route( 'oneberlin-app/v1', '/login', array(
 		'methods'             => 'POST',
 		'permission_callback' => '__return_true',
@@ -235,38 +205,96 @@ add_action( 'rest_api_init', function () {
 		'methods'             => 'GET',
 		'permission_callback' => '__return_true',
 		'callback'            => function ( WP_REST_Request $r ) {
-			if ( ! obapi_auth( $r ) ) {
-				return new WP_REST_Response( array( 'error' => 'Bitte anmelden.' ), 401 );
+			$logged = (bool) obapi_auth( $r );
+			$data   = get_transient( 'obapi_catalog_v3' );
+			if ( ! is_array( $data ) ) {
+				$ids = get_posts( array( 'post_type' => 'obs_track', 'post_status' => 'publish', 'posts_per_page' => 500, 'fields' => 'ids', 'orderby' => 'date', 'order' => 'DESC' ) );
+				if ( $ids ) {
+					update_postmeta_cache( $ids );
+					_prime_post_caches( $ids, false, true );
+				}
+				$tracks = array();
+				foreach ( $ids as $pid ) {
+					$t = obapi_track_post( $pid );
+					if ( '' !== $t['url'] ) {
+						$tracks[] = $t;
+					}
+				}
+				$data = array( 'tracks' => $tracks, 'genres' => get_terms( array( 'taxonomy' => 'obs_genre', 'fields' => 'names', 'hide_empty' => false ) ) );
+				set_transient( 'obapi_catalog_v3', $data, 10 * MINUTE_IN_SECONDS );
 			}
-			$ids = get_posts( array( 'post_type' => 'obs_track', 'post_status' => 'publish', 'posts_per_page' => 500, 'fields' => 'ids', 'orderby' => 'date', 'order' => 'DESC' ) );
-			$tracks = array();
-			foreach ( $ids as $pid ) {
-				$t = obapi_track_post( $pid );
-				if ( '' !== $t['url'] ) {
-					$tracks[] = $t;
+			if ( ! $logged ) {
+				foreach ( $data['tracks'] as $i => $t ) {
+					$data['tracks'][ $i ]['url'] = '';
 				}
 			}
-			$resp = new WP_REST_Response( array( 'tracks' => $tracks, 'genres' => get_terms( array( 'taxonomy' => 'obs_genre', 'fields' => 'names', 'hide_empty' => false ) ) ), 200 );
-			$resp->header( 'Cache-Control', 'no-store' );
+			$data['locked'] = ! $logged;
+			$resp = new WP_REST_Response( $data, 200 );
+			$resp->header( 'Cache-Control', $logged ? 'no-store' : 'public, max-age=120' );
 			return $resp;
 		},
 	) );
-	register_rest_route( 'oneberlin-app/v1', '/catalog-stats', array(
+} );
+
+add_action( 'save_post', function () {
+	delete_transient( 'obapi_catalog_v3' );
+} );
+
+
+/* ---------- Weitere Radiosender, im WordPress-Menü "App-Radiosender" pflegbar ---------- */
+add_action( 'init', function () {
+	register_post_type( 'obapp_station', array(
+		'labels'       => array( 'name' => 'App-Radiosender', 'singular_name' => 'Radiosender', 'add_new' => 'Sender hinzufügen', 'add_new_item' => 'Radiosender hinzufügen', 'edit_item' => 'Radiosender bearbeiten', 'menu_name' => 'App-Radiosender' ),
+		'public'       => false,
+		'show_ui'      => true,
+		'show_in_rest' => false,
+		'menu_icon'    => 'dashicons-microphone',
+		'supports'     => array( 'title', 'thumbnail', 'page-attributes' ),
+	) );
+} );
+
+add_action( 'add_meta_boxes', function () {
+	add_meta_box( 'obapp_station', 'Sender-Daten', function ( $post ) {
+		wp_nonce_field( 'obapp_station', 'obapp_station_n' );
+		$u = (string) get_post_meta( $post->ID, '_obapp_stream', true );
+		$d = (string) get_post_meta( $post->ID, '_obapp_desc', true );
+		echo '<p><label><strong>Stream-Adresse (https)</strong><br><input type="url" name="obapp_stream" value="' . esc_attr( $u ) . '" style="width:100%" placeholder="https://…/stream.mp3"></label></p>';
+		echo '<p><label><strong>Kurzbeschreibung (z. B. Genre, Stadt)</strong><br><input type="text" name="obapp_desc" value="' . esc_attr( $d ) . '" style="width:100%"></label></p>';
+		echo '<p>Das Logo des Senders setzt du rechts als „Beitragsbild“. Die Reihenfolge steuerst du über „Reihenfolge“ (Attribute).</p>';
+	}, 'obapp_station', 'normal', 'high' );
+} );
+
+add_action( 'save_post_obapp_station', function ( $id ) {
+	if ( ! isset( $_POST['obapp_station_n'] ) || ! wp_verify_nonce( $_POST['obapp_station_n'], 'obapp_station' ) || ! current_user_can( 'edit_post', $id ) ) {
+		return;
+	}
+	update_post_meta( $id, '_obapp_stream', esc_url_raw( trim( (string) ( $_POST['obapp_stream'] ?? '' ) ) ) );
+	update_post_meta( $id, '_obapp_desc', sanitize_text_field( (string) ( $_POST['obapp_desc'] ?? '' ) ) );
+} );
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'oneberlin-app/v1', '/stations', array(
 		'methods'             => 'GET',
 		'permission_callback' => '__return_true',
 		'callback'            => function () {
-			$ids = get_posts( array( 'post_type' => 'obs_track', 'post_status' => 'publish', 'posts_per_page' => 500, 'fields' => 'ids' ) );
-			$albums = array();
-			$noalbum = 0;
-			foreach ( $ids as $pid ) {
-				$a = (string) get_post_meta( $pid, '_obs_album', true );
-				if ( '' === $a ) {
-					$noalbum++;
-				} else {
-					$albums[ $a ] = ( $albums[ $a ] ?? 0 ) + 1;
+			$out = array();
+			foreach ( get_posts( array( 'post_type' => 'obapp_station', 'post_status' => 'publish', 'posts_per_page' => 100, 'orderby' => 'menu_order title', 'order' => 'ASC' ) ) as $p ) {
+				$u = (string) get_post_meta( $p->ID, '_obapp_stream', true );
+				if ( 0 !== strpos( $u, 'https://' ) ) {
+					continue;
 				}
+				$t = get_post_thumbnail_id( $p->ID );
+				$out[] = array(
+					'id'     => $p->ID,
+					'name'   => html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' ),
+					'stream' => $u,
+					'desc'   => (string) get_post_meta( $p->ID, '_obapp_desc', true ),
+					'logo'   => $t ? (string) wp_get_attachment_image_url( $t, 'medium' ) : '',
+				);
 			}
-			return array( 'tracks' => count( $ids ), 'without_album' => $noalbum, 'albums' => $albums );
+			$resp = new WP_REST_Response( $out, 200 );
+			$resp->header( 'Cache-Control', 'public, max-age=60' );
+			return $resp;
 		},
 	) );
 } );

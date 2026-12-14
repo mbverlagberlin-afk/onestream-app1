@@ -81,6 +81,7 @@ class RadioService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Img.init(this)
         if (intent?.action == ACTION_STOP) {
             stopRadio()
             return START_NOT_STICKY

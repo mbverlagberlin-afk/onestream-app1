@@ -1,7 +1,6 @@
 package de.onemultimedia.onestream
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -16,9 +15,19 @@ object Radio {
         val title: String, val artist: String, val album: String, val cover: String, val next: List<String>,
     )
 
+    class Station(val id: Int, val name: String, val stream: String, val desc: String, val logo: String)
+
+    fun stations(): List<Station> = try {
+        val arr = JSONArray(get("oneberlin-app/v1/stations"))
+        (0 until arr.length()).map {
+            val o = arr.getJSONObject(it)
+            Station(o.optInt("id"), o.optString("name"), o.optString("stream"), o.optString("desc"), o.optString("logo"))
+        }
+    } catch (_: Exception) { emptyList() }
+
     private fun get(path: String): String {
         val c = URL(BASE + path).openConnection() as HttpURLConnection
-        c.connectTimeout = 8000; c.readTimeout = 8000
+        c.connectTimeout = 6000; c.readTimeout = 8000
         c.setRequestProperty("Cache-Control", "no-cache")
         return c.inputStream.bufferedReader().readText()
     }
@@ -61,18 +70,7 @@ object Radio {
         }
     } catch (_: Exception) { emptyList() }
 
-    private val cache = HashMap<String, Bitmap>()
-
-    fun image(url: String): Bitmap? {
-        synchronized(cache) { cache[url]?.let { return it } }
-        return try {
-            val c = URL(url).openConnection() as HttpURLConnection
-            c.connectTimeout = 8000; c.readTimeout = 8000
-            val b = c.inputStream.use { BitmapFactory.decodeStream(it) }
-            if (b != null) synchronized(cache) { cache[url] = b }
-            b
-        } catch (_: Exception) { null }
-    }
+    fun image(url: String): Bitmap? = Img.get(url, 512)
 
     fun dayLabel(days: List<Int>): String {
         val names = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
