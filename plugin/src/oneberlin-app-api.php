@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.7.2
+ * Version: 1.8.0
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -468,8 +468,7 @@ add_shortcode( 'oneberlin_player', function () {
 	ob_start();
 	?>
 <style id="obp-css">
-html.obp-on,html.obp-on body{overflow:hidden!important}
-#obp{position:fixed;left:0;right:0;bottom:0;top:var(--wp-admin--admin-bar--height,0px);z-index:99990;background:#121212;color:#fff;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:230px 1fr;grid-template-rows:1fr auto;grid-template-areas:"nav main" "bar bar"}
+#obp{position:relative;width:100%;max-width:1400px;margin:24px auto;height:min(84vh,880px);min-height:560px;border-radius:14px;overflow:hidden;background:#121212;color:#fff;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:230px 1fr;grid-template-rows:1fr auto;grid-template-areas:"nav main" "bar bar"}
 #obp *{box-sizing:border-box}
 #obp a{color:inherit;text-decoration:none}
 #obp button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -552,7 +551,6 @@ html.obp-on,html.obp-on body{overflow:hidden!important}
 <script id="obp-js">
 (function(){
 var root=document.getElementById('obp');if(!root)return;
-document.documentElement.classList.add('obp-on');
 var C=JSON.parse(root.getAttribute('data-cfg')),premium=C.plan==='premium';
 var $=function(i){return document.getElementById(i)};
 var main=$('obp-main'),nav=$('obp-nav'),bar=$('obp-bar'),voteBox=$('obp-vote');
@@ -570,8 +568,8 @@ function fetchNow(r){return get('now').then(function(d){S.radio=d;S.radioAt=Date
 function img(u,c){return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':''}
 function card(a,i,k,logo){return '<div class="card'+(logo?' logo':'')+'" data-k="'+k+'" data-i="'+i+'">'+img(a.cover||C.logo)+'<b>'+esc(a.name||a.title)+'</b></div>'}
 function sec(t,h){return h?'<h2>'+esc(t)+'</h2>'+h:''}
-function radioMeta(){var m=(S.radio&&S.radio.current&&S.radio.current.meta)||{};return m}
-function radioFeat(){var m=radioMeta();return '<div class="feat" data-k="radio">'+img(m.cover||C.logo)+'<span class="live">● LIVE</span><span class="play pbtn">'+(S.mode==='radio'&&!audio.paused?'■':'▶')+'</span></div><div class="ft"><b>'+esc(m.title||'OneBerlinRadio live')+'</b><span>'+esc(m.artist||(S.radio&&S.radio.show)||'Dein Programm, live')+'</span></div>'}
+function radioMeta(){return {}}
+function radioFeat(){var m=radioMeta();return '<div class="feat" data-k="radio">'+img(m.cover||C.logo)+'<span class="live">● LIVE</span><span class="play pbtn">'+(S.mode==='radio'&&!audio.paused?'■':'▶')+'</span></div><div class="ft"><b>'+'OneBerlin Radio</b><span>Live</span></div>'}
 function ads(){return premium?'':'<p class="note" style="margin-top:22px">Werbung: Kostenlos hören mit Werbung dazwischen. <a href="'+C.premium+'" style="color:#D4AF37;font-weight:700">Mit Premium werbefrei</a>.</p>'}
 function home(){
  var f=S.chip,on=function(x){return f==='Alle'||f===x},h='';
@@ -596,9 +594,7 @@ function search(){
 }
 function radioView(){
  var h='<div class="top"><span class="chip on">Radio live</span></div>'+radioFeat();
- var n=(S.radio&&S.radio.next)||[];
- if(n.length)h+='<h2>Als Nächstes</h2>'+n.map(function(x){var m=x.meta||{};return '<div class="trk"><em>♪</em><div><b>'+esc(m.title||'')+'</b><br><span>'+esc(m.artist||'')+'</span></div></div>'}).join('');
- return h+ads();
+  return h+ads();
 }
 function detail(){
  var d=S.detail;if(!d)return home();
@@ -619,11 +615,11 @@ function render(){
 }
 function navR(){
  var it=[['home','⌂','Start'],['search','⌕','Suche'],['radio','◉','Radio live'],['vote','✚','Mitbestimmen']];
- nav.innerHTML='<a class="brand" href="'+C.home+'"><img src="'+C.logo+'" alt="">OneStream</a>'+it.map(function(i){return '<button data-v="'+i[0]+'" class="'+(S.view===i[0]?'on':'')+'">'+i[1]+'  '+i[2]+'</button>'}).join('')+'<a class="pl" href="'+C.premium+'" style="color:#9D93FF">★  Premium</a><span class="sp"></span><a class="back" href="'+C.home+'">← Zurück zu OneBerlin</a>';
+ nav.innerHTML='<a class="brand" href="'+C.home+'"><img src="'+C.logo+'" alt="">OneStream</a>'+it.map(function(i){return '<button data-v="'+i[0]+'" class="'+(S.view===i[0]?'on':'')+'">'+i[1]+'  '+i[2]+'</button>'}).join('')+'<a class="pl" href="'+C.premium+'" style="color:#9D93FF">★  Premium</a>';
 }
 function barR(){
  var c=S.cur||{},isR=S.mode==='radio',m=radioMeta();
- var title=isR?(m.title||'OneBerlinRadio live'):(c.title||'Nichts ausgewählt'),sub=isR?(m.artist||'Live'):(c.artist||''),cov=isR?(m.cover||C.logo):(c.cover||C.logo);
+ var title=isR?'OneBerlin Radio':(c.title||'Nichts ausgewählt'),sub=isR?'Live':(c.artist||''),cov=isR?C.logo:(c.cover||C.logo);
  bar.innerHTML='<div class="bm">'+img(cov)+'<div style="min-width:0"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></div></div><div class="bc"><div class="ctl">'+(isR?'':'<button data-k="prev">⏮</button>')+'<button class="pp" data-k="pp">'+(audio.paused?'▶':'❚❚')+'</button>'+(isR?'':'<button data-k="next">⏭</button>')+'</div>'+(isR?'':'<div class="pr"><span id="obp-t">0:00</span><input id="obp-s" type="range" min="0" max="1000" value="0"><span id="obp-d">0:00</span></div>')+'</div><div class="ad">'+(premium?'werbefrei':'')+'</div>';
 }
 function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
@@ -657,7 +653,6 @@ document.addEventListener('click',function(e){
 });
 main.addEventListener('input',function(e){if(e.target.id==='obp-q'){S.q=e.target.value;var p=e.target.selectionStart;render();var n=$('obp-q');n.focus();n.setSelectionRange(p,p)}});
 bar.addEventListener('input',function(e){if(e.target.id==='obp-s'&&audio.duration)audio.currentTime=e.target.value/1000*audio.duration});
-setInterval(function(){if(S.view==='radio'||(S.view==='home'&&!S.detail))fetchNow(false).then(function(){if(S.mode==='radio')barR()})},30000);
 navR();barR();render();load();
 })();
 </script>
