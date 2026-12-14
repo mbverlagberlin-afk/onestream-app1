@@ -29,11 +29,11 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
 
-    private val bg = Color.parseColor("#0C101C")
-    private val surface = Color.parseColor("#171D30")
-    private val surface2 = Color.parseColor("#232B45")
-    private val teal = Color.parseColor("#2EC4B6")
-    private val soft = Color.parseColor("#A3ACC2")
+    private val bg = Color.parseColor("#081530")
+    private val surface = Color.parseColor("#14213A")
+    private val surface2 = Color.parseColor("#1E2A43")
+    private val teal = Color.parseColor("#D4AF37")
+    private val soft = Color.parseColor("#B9C6E3")
     private val white = Color.WHITE
 
     private lateinit var body: FrameLayout
@@ -72,7 +72,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Img.init(this)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(bg) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#0B1F44"), Color.parseColor("#081530"))) }
         root.setOnApplyWindowInsetsListener { v, insets ->
             @Suppress("DEPRECATION")
             v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
@@ -112,7 +112,7 @@ class MainActivity : Activity() {
     // ---------- Gerüst ----------
 
     private fun buildNav(): View {
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.parseColor("#080B14")) }
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.parseColor("#060F26")) }
         val items = listOf(Icon.Kind.HOME to "Start", Icon.Kind.SEARCH to "Suche", Icon.Kind.RADIO to "Radio", Icon.Kind.PODCAST to "Podcasts", Icon.Kind.PERSON to "Konto")
         items.forEachIndexed { i, (k, l) ->
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setOnClickListener { detail = false; select(i) } }
@@ -597,7 +597,7 @@ class MainActivity : Activity() {
             val live = today in s.days && nowMin >= min(s.start) && nowMin < min(s.end)
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                background = round(if (live) Color.parseColor("#12394F") else surface, 10)
+                background = round(if (live) Color.parseColor("#1C2F5C") else surface, 10)
                 setPadding(dp(16), dp(12), dp(16), dp(12))
             }
             row.addView(TextView(this).apply { text = s.title + if (live) "  ● live" else ""; textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(if (live) teal else white) })
@@ -624,7 +624,7 @@ class MainActivity : Activity() {
             card.addView(TextView(this).apply { text = Session.name(this@MainActivity); textSize = 20f; setTypeface(null, Typeface.BOLD); setTextColor(white) })
             card.addView(TextView(this).apply { text = if (prem) "Premium · ohne Werbung" else "Free · mit Werbung"; textSize = 14f; setTextColor(teal); setTypeface(null, Typeface.BOLD); setPadding(0, dp(4), 0, 0) })
             content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
-            if (!prem) content.addView(bigButton("Premium ohne Werbung") { open("https://oneberlinmedia.de/premium/") })
+            if (!prem) content.addView(bigButton("Werbefrei mit Premium", Color.parseColor("#5B4BFF"), white) { open("https://oneberlinmedia.de/premium/") })
             content.addView(smallButton("Abmelden") { Session.logout(this); select(4) })
         } else {
             content.addView(para("Das Radio hörst du ohne Konto. Für die Alben meldest du dich kostenlos an."))
@@ -686,9 +686,9 @@ class MainActivity : Activity() {
     }
     private fun para(t: String) = TextView(this).apply { text = t; textSize = 15f; setTextColor(soft); setPadding(0, dp(6), 0, dp(6)); setLineSpacing(0f, 1.15f) }
 
-    private fun bigButton(t: String, onClick: () -> Unit): View = TextView(this).apply {
-        text = t; textSize = 16f; setTextColor(bg); setTypeface(null, Typeface.BOLD); gravity = Gravity.CENTER
-        background = round(teal, 26); setPadding(dp(18), dp(14), dp(18), dp(14)); setOnClickListener { onClick() }
+    private fun bigButton(t: String, fill: Int = teal, ink: Int = bg, onClick: () -> Unit): View = TextView(this).apply {
+        text = t; textSize = 16f; setTextColor(ink); setTypeface(null, Typeface.BOLD); gravity = Gravity.CENTER
+        background = round(fill, 26); setPadding(dp(18), dp(14), dp(18), dp(14)); setOnClickListener { onClick() }
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) }
     }
 
