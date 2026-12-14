@@ -384,7 +384,7 @@ class MainActivity : Activity() {
         openAlbum(Album(b.title, b.artist, "", b.cover, tracks, emptyList()), "Hörbuch", "Kapitel", b.locked, b.text)
     }
 
-    private fun openAlbum(a: Album, kind: String = "Album", unit: String = "Titel", locked: Boolean = false, text: String = "") {
+    private fun openAlbum(a: Album, kind: String = "Album", unit: String = "Titel", locked: Boolean = false, blurb: String = "") {
         detail = true; homeView = false; radioView = false
         content.removeAllViews()
         val back = ImageView(this).apply { setImageDrawable(Icon(Icon.Kind.BACK, white)); setPadding(dp(6), dp(6), dp(6), dp(6)); setOnClickListener { detail = false; select(tab) } }
@@ -418,7 +418,7 @@ class MainActivity : Activity() {
                 setOnClickListener { detail = false; select(4) }
             })
         }
-        if (text.isNotEmpty()) content.addView(para(text))
+        if (blurb.isNotEmpty()) content.addView(para(blurb))
         a.tracks.forEachIndexed { i, t ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
