@@ -9,6 +9,8 @@ import java.net.URL
 /** Zugriff auf die Website: laufendes Programm mit Metadaten, Sendeplan, Bilder. */
 object Radio {
     private const val BASE = "https://oneberlinmedia.de/wp-json/"
+    /** Logo von OneBerlinRadio (Mediathek), erscheint, wenn ein Titel kein eigenes Cover hat. */
+    const val LOGO = "https://oneberlinmedia.de/wp-content/uploads/2026/12/OneBerlin-Radio-Bildmarke-sauber.png"
 
     class Now(
         val show: String, val src: String?, val offset: Double, val fetchedAt: Long,

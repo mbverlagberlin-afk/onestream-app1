@@ -202,7 +202,7 @@ class RadioService : Service() {
         val title = now.title.ifEmpty { now.show.ifEmpty { "Live" } }
         val sub = listOf(now.artist, now.album).filter { it.isNotEmpty() }.joinToString(" · ")
         Thread {
-            val bmp = if (now.cover.isNotEmpty()) Radio.image(now.cover) else null
+            val bmp = Radio.image(now.cover.ifEmpty { Radio.LOGO })
             getSystemService(NotificationManager::class.java).notify(NOTIF_ID, notification(title, sub, bmp))
         }.start()
     }
