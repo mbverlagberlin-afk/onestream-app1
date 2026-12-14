@@ -69,7 +69,7 @@ class MainActivity : Activity() {
     private var scheduleBox: LinearLayout? = null
     private var stationBox: LinearLayout? = null
 
-    private fun radioImg(): String = RadioState.cover.ifEmpty { Radio.LOGO }
+    private fun radioImg(): String = Radio.LOGO
 
     private val showAds: Boolean get() = !Session.isPremium(this)
 
@@ -219,8 +219,8 @@ class MainActivity : Activity() {
             }
             RadioState.playing -> {
                 mini.visibility = View.VISIBLE
-                miniTitle.text = RadioState.title.ifEmpty { "OneBerlinRadio" }
-                miniSub.text = if (RadioState.title.isEmpty()) "live" else RadioState.artist.ifEmpty { "OneBerlinRadio – live" }
+                miniTitle.text = "OneBerlin Radio"
+                miniSub.text = "Live"
                 miniBtn.setImageDrawable(Icon(Icon.Kind.STOP, bg))
                 miniBar.visibility = View.INVISIBLE
                 Img.load(miniCover, radioImg(), 120)
@@ -354,10 +354,10 @@ class MainActivity : Activity() {
             setOnClickListener { toggleRadio() }
         }
         fr.addView(play, FrameLayout.LayoutParams(dp(50), dp(50)).apply { gravity = Gravity.BOTTOM or Gravity.END; setMargins(0, 0, dp(12), dp(12)) })
-        col.addView(fr, LinearLayout.LayoutParams(-1, dp(190)))
+        col.addView(fr, LinearLayout.LayoutParams(-1, dp(120)))
         val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(2), dp(10), 0, 0) }
-        row.addView(TextView(this).apply { text = RadioState.title.ifEmpty { "OneBerlinRadio – live" }; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(white); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
-        row.addView(TextView(this).apply { text = RadioState.artist.ifEmpty { RadioState.show.ifEmpty { "Dein Programm, live" } }; textSize = 14f; setTextColor(soft); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
+        row.addView(TextView(this).apply { text = "OneBerlin Radio"; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(white); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
+        row.addView(TextView(this).apply { text = "Live"; textSize = 14f; setTextColor(soft); isSingleLine = true; ellipsize = TextUtils.TruncateAt.END })
         col.addView(row)
         return col
     }
@@ -380,7 +380,7 @@ class MainActivity : Activity() {
             }
             content.addView(bigButton("Premium holen", Color.parseColor("#5B4BFF"), white) { open("https://oneberlinmedia.de/premium/") })
         }
-        content.addView(para("Alle hören kostenlos, mit Werbung dazwischen. Mit Premium läuft alles ohne Werbung, dazu gibt es die Hörbücher."))
+        content.addView(para("Alle hören kostenlos, mit Werbung dazwischen. Mit Premium läuft alles ohne Werbung."))
     }
 
     // ---------- Album ----------
@@ -584,11 +584,11 @@ class MainActivity : Activity() {
     private fun refreshRadio() {
         if (!radioView) return
         radioBtn?.setImageDrawable(Icon(if (RadioState.playing) Icon.Kind.STOP else Icon.Kind.PLAY, bg))
-        radioShow?.text = RadioState.show
-        radioTitle?.text = RadioState.title.ifEmpty { "OneBerlinRadio" }
-        radioArtist?.text = listOf(RadioState.artist, RadioState.album).filter { it.isNotEmpty() }.joinToString(" · ")
+        radioShow?.text = ""
+        radioTitle?.text = "OneBerlin Radio"
+        radioArtist?.text = "Live"
         radioStatus?.text = if (RadioState.playing) RadioState.status else "Tippe auf Play und hör das Programm live."
-        radioNext?.text = if (RadioState.next.isEmpty()) "" else "Als Nächstes: " + RadioState.next.joinToString("  •  ")
+        radioNext?.text = ""
         val c = radioImg()
         if (c != shownCover) { shownCover = c; radioCover?.let { Img.load(it, c, 600) } }
     }
