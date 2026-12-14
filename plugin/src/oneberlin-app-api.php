@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.8.0
+ * Version: 1.8.1
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -493,13 +493,12 @@ add_shortcode( 'oneberlin_player', function () {
 #obp .card.logo img{object-fit:contain;padding:18px 18px 56px}
 #obp .card:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
 #obp .card b{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;font-size:15px;line-height:1.2}
-#obp .feat{position:relative;border-radius:14px;overflow:hidden;height:230px;background:#1f1f1f;cursor:pointer;margin-top:8px}
-#obp .feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#obp .feat .live{position:absolute;left:14px;top:14px;background:rgba(0,0,0,.65);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800}
-#obp .feat .pbtn{position:absolute;right:16px;bottom:16px}
-#obp .ft{margin-top:10px}
-#obp .ft b{display:block;font-size:17px}
-#obp .ft span{color:#b3b3b3;font-size:14px}
+#obp .feat{display:flex;align-items:center;gap:14px;border-radius:10px;background:#1f1f1f;cursor:pointer;margin-top:8px;padding:10px 14px;max-width:420px}
+#obp .feat:hover{background:#2a2a2a}
+#obp .feat img{width:52px;height:52px;border-radius:8px;object-fit:contain;background:#14213A;flex:none}
+#obp .feat .live{display:none}
+#obp .feat .pbtn{margin-left:auto;width:40px;height:40px;font-size:16px}
+#obp .ft{display:none}
 #obp .play{width:54px;height:54px;border-radius:50%;background:#D4AF37;color:#121212;display:flex;align-items:center;justify-content:center;font-size:22px}
 #obp .hd{display:flex;gap:22px;align-items:flex-end;padding-top:22px}
 #obp .hd img{width:200px;height:200px;border-radius:8px;object-fit:cover;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -569,7 +568,7 @@ function img(u,c){return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':''}
 function card(a,i,k,logo){return '<div class="card'+(logo?' logo':'')+'" data-k="'+k+'" data-i="'+i+'">'+img(a.cover||C.logo)+'<b>'+esc(a.name||a.title)+'</b></div>'}
 function sec(t,h){return h?'<h2>'+esc(t)+'</h2>'+h:''}
 function radioMeta(){return {}}
-function radioFeat(){var m=radioMeta();return '<div class="feat" data-k="radio">'+img(m.cover||C.logo)+'<span class="live">● LIVE</span><span class="play pbtn">'+(S.mode==='radio'&&!audio.paused?'■':'▶')+'</span></div><div class="ft"><b>'+'OneBerlin Radio</b><span>Live</span></div>'}
+function radioFeat(){var m=radioMeta();return '<div class="feat" data-k="radio">'+img(C.logo)+'<div><b>OneBerlin Radio</b><br><span style="color:#b3b3b3;font-size:13px">● Live</span></div><span class="play pbtn">'+(S.mode==='radio'&&!audio.paused?'■':'▶')+'</span></div>'}
 function ads(){return premium?'':'<p class="note" style="margin-top:22px">Werbung: Kostenlos hören mit Werbung dazwischen. <a href="'+C.premium+'" style="color:#D4AF37;font-weight:700">Mit Premium werbefrei</a>.</p>'}
 function home(){
  var f=S.chip,on=function(x){return f==='Alle'||f===x},h='';
