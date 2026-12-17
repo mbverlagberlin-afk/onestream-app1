@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.8.5
+ * Version: 1.8.6
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -296,8 +296,25 @@ add_action( 'save_post_obapp_station', function ( $id ) {
 	update_post_meta( $id, '_obapp_desc', sanitize_text_field( (string) ( $_POST['obapp_desc'] ?? '' ) ) );
 } );
 
+/* ---------- Standard-Sender Berlin (erscheinen automatisch, eigene unter "App-Radiosender" kommen dazu) ---------- */
+function obapi_default_stations() {
+	return array(
+		array( 'name' => 'radioeins', 'stream' => 'https://dispatcher.rndfnk.com/rbb/radioeins/live/mp3/mid', 'desc' => 'rbb · Pop & Alternative' ),
+		array( 'name' => 'rbb 88.8', 'stream' => 'https://dispatcher.rndfnk.com/rbb/rbb888/live/mp3/mid', 'desc' => 'rbb · Hits aus Berlin' ),
+		array( 'name' => 'rbb24 Inforadio', 'stream' => 'https://dispatcher.rndfnk.com/rbb/inforadio/live/mp3/mid', 'desc' => 'rbb · Nachrichten & Information' ),
+		array( 'name' => 'Fritz', 'stream' => 'https://dispatcher.rndfnk.com/rbb/fritz/live/mp3/mid', 'desc' => 'rbb · Junges Radio' ),
+		array( 'name' => '98.8 KISS FM', 'stream' => 'https://stream.kissfm.de/kissfm/mp3-128/internetradio/', 'desc' => 'Berlin · Hits' ),
+		array( 'name' => 'JAM FM', 'stream' => 'https://stream.jam.fm/jamfm-live/mp3-128/internetradio/', 'desc' => 'Berlin · Dance & Charts' ),
+		array( 'name' => '104.6 RTL', 'stream' => 'https://stream.104.6rtl.com/rtl-live/mp3-192/internetradio/', 'desc' => 'Berlin · Hits' ),
+		array( 'name' => 'FluxFM', 'stream' => 'https://streams.fluxfm.de/live/mp3-320/audio/', 'desc' => 'Berlin · Indie & Alternative' ),
+		array( 'name' => 'Deutschlandfunk Kultur', 'stream' => 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3', 'desc' => 'Berlin · Kultur & Musik' ),
+		array( 'name' => 'Deutschlandfunk Nova', 'stream' => 'https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3', 'desc' => 'Köln/Berlin · Wissen & Musik' ),
+	);
+}
+
 add_action( 'rest_api_init', function () {
-	register_rest_route( 'oneberlin-app/v1', '/stations', array(
+	register_rest_route( 'oneberlin-app/v1', '/stations',
+ array(
 		'methods'             => 'GET',
 		'permission_callback' => '__return_true',
 		'callback'            => function () {
@@ -315,6 +332,15 @@ add_action( 'rest_api_init', function () {
 					'desc'   => (string) get_post_meta( $p->ID, '_obapp_desc', true ),
 					'logo'   => $t ? (string) wp_get_attachment_image_url( $t, 'medium' ) : '',
 				);
+			}
+			$have = array();
+			foreach ( $out as $o ) {
+				$have[] = $o['stream'];
+			}
+			foreach ( obapi_default_stations() as $i => $d ) {
+				if ( ! in_array( $d['stream'], $have, true ) ) {
+					$out[] = array( 'id' => 'std' . $i, 'name' => $d['name'], 'stream' => $d['stream'], 'desc' => $d['desc'], 'logo' => '' );
+				}
 			}
 			$resp = new WP_REST_Response( $out, 200 );
 			$resp->header( 'Cache-Control', 'public, max-age=60' );
@@ -535,6 +561,13 @@ add_shortcode( 'oneberlin_player', function () {
 #obp .ad{font-size:11px;color:#666;text-align:right}
 #obp .vote{background:#f6f6f6;color:#1a1a1a;border-radius:12px;padding:20px;margin-top:14px}
 #obp .vote *{color:inherit}
+#obp .stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+#obp .stn{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e3e3e3;border-radius:12px;background:#fff;cursor:pointer}
+#obp .stn:hover{border-color:#D00000}
+#obp .stn .pbtn{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;background:#D00000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+#obp .stn b{display:block;font-size:15px;line-height:1.25}
+#obp .stn span.d{display:block;font-size:12px;color:#666;margin-top:2px}
+#obp .stn.on{border-color:#D00000;background:#fff5f5}
 #obp .tabs{display:none}
 @media(max-width:820px){
 #obp{grid-template-columns:1fr;grid-template-rows:1fr auto auto;grid-template-areas:"main" "bar" "nav"}
@@ -561,13 +594,14 @@ var C=JSON.parse(root.getAttribute('data-cfg')),premium=C.plan==='premium';
 var $=function(i){return document.getElementById(i)};
 var main=$('obp-main'),nav=$('obp-nav'),bar=$('obp-bar'),voteBox=$('obp-vote');
 var voteEl=voteBox.firstElementChild;var audio=new Audio();audio.preload='none';
-var S={view:'home',chip:'Alle',albums:[],books:[],radio:null,queue:[],qi:-1,mode:'',cur:null,detail:null,q:''};
+var S={view:'home',chip:'Alle',albums:[],books:[],stations:[],radio:null,queue:[],qi:-1,mode:'',cur:null,detail:null,q:''};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function get(p){return fetch(C.api+p,{credentials:'same-origin',headers:{'X-WP-Nonce':C.nonce}}).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function load(){
  get('catalog').then(function(d){var m={};(d.tracks||[]).forEach(function(t){var k=t.album||'?';(m[k]=m[k]||{name:k,artist:t.artist,cover:t.album_cover||t.cover,tracks:[],genres:t.genres||[]}).tracks.push(t)});
   S.albums=Object.keys(m).map(function(k){m[k].tracks.sort(function(a,b){return a.no-b.no});return m[k]});render()}).catch(function(){});
  get('audiobooks').then(function(d){S.books=d.books||[];render()}).catch(function(){});
+ get('stations').then(function(d){S.stations=Array.isArray(d)?d:[];render()}).catch(function(){});
  fetchNow(true);
 }
 function fetchNow(r){return get('now').then(function(d){S.radio=d;S.radioAt=Date.now();if(r)render();return d}).catch(function(){})}
@@ -580,7 +614,7 @@ function ads(){return premium?'':'<p class="note" style="margin-top:22px">Werbun
 function home(){
  var f=S.chip,on=function(x){return f==='Alle'||f===x},h='';
  h+='<div class="top">'+['Alle','Alben','Radio','Hörbücher','Podcasts'].map(function(c){return '<button class="chip'+(c===f?' on':'')+'" data-chip="'+c+'">'+c+'</button>'}).join('')+'<span class="who">'+(C.plan==='guest'?'<a href="'+C.login+'">Anmelden</a>':(premium?'Premium · werbefrei':'Angemeldet'))+'</span></div>';
- if(on('Radio'))h+=radioFeat();
+ if(on('Radio'))h+=radioFeat()+(f==='Radio'?stationGrid():'');
  if(on('Alben'))h+=sec('Alben',S.albums.length?'<div class="row">'+S.albums.map(function(a,i){return card(a,i,'album')}).join('')+'</div>':(f==='Alben'?'<p class="note">Alben werden geladen …</p>':''));
  if(on('Hörbücher'))h+=sec('Hörbücher',S.books.length?'<div class="row">'+S.books.map(function(b,i){return card(b,i,'book')}).join('')+'</div>':(f==='Hörbücher'?'<p class="note">Hörbücher werden geladen …</p>':''));
  if(f==='Podcasts')h+='<h2>Podcasts</h2><p class="note">Hier erscheinen bald Podcasts.</p>';
@@ -598,8 +632,12 @@ function search(){
  if(!al.length&&!bk.length&&!tr.length)h+='<p class="note">Nichts gefunden.</p>';
  return h;
 }
+function stationGrid(){
+ if(!S.stations.length)return '';
+ return '<h2>Berliner Sender</h2><div class="stg">'+S.stations.map(function(a,i){var on=S.mode==='st'&&S.cur&&S.cur.url===a.stream&&!audio.paused;return '<div class="stn'+(on?' on':'')+'" data-k="st" data-i="'+i+'"><div><b>'+esc(a.name)+'</b><span class="d">'+esc(a.desc||'')+'</span></div><span class="pbtn">'+(on?'■':'▶')+'</span></div>'}).join('')+'</div>';
+}
 function radioView(){
- var h='<div class="top"><span class="chip on">Radio live</span></div>'+radioFeat();
+ var h='<div class="top"><span class="chip on">Radio live</span></div>'+radioFeat()+stationGrid();
   return h+ads();
 }
 function detail(){
@@ -624,13 +662,13 @@ function navR(){
  nav.innerHTML='<a class="brand" href="'+C.home+'"><img src="'+C.logo+'" alt="">OneStream</a>'+it.map(function(i){return '<button data-v="'+i[0]+'" class="'+(S.view===i[0]?'on':'')+'">'+i[1]+'  '+i[2]+'</button>'}).join('')+'<a class="pl" href="'+C.premium+'" style="color:#9D93FF">★  Premium</a>';
 }
 function barR(){
- var c=S.cur||{},isR=S.mode==='radio',m=radioMeta();
- var title=isR?'OneBerlin Radio':(c.title||'Nichts ausgewählt'),sub=isR?'Live':(c.artist||''),cov=isR?C.logo:(c.cover||C.logo);
+ var c=S.cur||{},isR=S.mode==='radio'||S.mode==='st',m=radioMeta();
+ var title=S.mode==='radio'?'OneBerlin Radio':(c.title||'Nichts ausgewählt'),sub=isR?'Live':(c.artist||''),cov=S.mode==='radio'?C.logo:(c.cover||C.logo);
  bar.innerHTML='<div class="bm">'+img(cov)+'<div style="min-width:0"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></div></div><div class="bc"><div class="ctl">'+(isR?'':'<button data-k="prev">⏮</button>')+'<button class="pp" data-k="pp">'+(audio.paused?'▶':'❚❚')+'</button>'+(isR?'':'<button data-k="next">⏭</button>')+'</div>'+(isR?'':'<div class="pr"><span id="obp-t">0:00</span><input id="obp-s" type="range" min="0" max="1000" value="0"><span id="obp-d">0:00</span></div>')+'</div><div class="ad">'+(premium?'werbefrei':'')+'</div>';
 }
 function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 audio.addEventListener('timeupdate',function(){var s=$('obp-s');if(!s||!audio.duration)return;s.value=Math.round(audio.currentTime/audio.duration*1000);$('obp-t').textContent=fmt(audio.currentTime);$('obp-d').textContent=fmt(audio.duration)});
-audio.addEventListener('play',function(){barR();render()});audio.addEventListener('pause',function(){barR()});
+audio.addEventListener('play',function(){barR();render()});audio.addEventListener('pause',function(){barR();if(S.mode==='st')render()});
 audio.addEventListener('ended',function(){if(S.mode==='radio'){startRadio()}else nextT()});
 audio.addEventListener('error',function(){if(S.mode==='radio'){setTimeout(startRadio,3000)}});
 function playQ(list,i){S.mode='q';S.queue=list.filter(function(t){return t.url});var t=list[i];S.qi=S.queue.indexOf(t);if(S.qi<0)return;S.cur=t;audio.src=t.url;audio.play().catch(function(){});barR()}
@@ -649,6 +687,7 @@ document.addEventListener('click',function(e){
  if(t.dataset.chip){S.chip=t.dataset.chip;render();return}
  var k=t.dataset.k;
  if(k==='radio'){if(S.mode==='radio'&&!audio.paused){audio.pause()}else startRadio();render();return}
+ if(k==='st'){var st=S.stations[+t.dataset.i];if(S.mode==='st'&&S.cur&&S.cur.url===st.stream&&!audio.paused){audio.pause();render();return}S.mode='st';S.cur={title:st.name,artist:st.desc||'Live',cover:st.logo||'',url:st.stream};audio.src=st.stream;audio.play().catch(function(){});barR();render();return}
  if(k==='album'){S.detail={kind:'album',item:S.albums[+t.dataset.i]};S.view='home';render();return}
  if(k==='book'){S.detail={kind:'book',item:S.books[+t.dataset.i]};S.view='home';render();return}
  if(k==='back'){S.detail=null;render();return}
