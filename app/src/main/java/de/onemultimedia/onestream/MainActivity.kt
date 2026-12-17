@@ -559,10 +559,16 @@ class MainActivity : Activity() {
         card.addView(radioNext)
         content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         if (showAds) addAd()
+        stationBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(stationBox)
         scheduleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(scheduleBox)
         shownCover = ""
         refreshRadio()
+        Thread {
+            val st = Radio.stations()
+            runOnUiThread { if (radioView) { stationList = st; renderStations() } }
+        }.start()
         Thread {
             if (!RadioState.playing) {
                 val n = Radio.fetchNow()
@@ -593,8 +599,31 @@ class MainActivity : Activity() {
         if (c != shownCover) { shownCover = c; radioCover?.let { Img.load(it, c, 600) } }
     }
 
-    private fun playStation(s: Radio.Station) {
-        TrackService.play(this, listOf(Track(-s.id, s.name, s.desc.ifEmpty { "Live-Radio" }, "", 0, "", emptyList(), s.logo, s.stream, 0)), 0)
+    private var stationBox: LinearLayout? = null
+
+    private fun renderStations() {
+        val box = stationBox ?: return
+        box.removeAllViews()
+        if (stationList.isEmpty()) return
+        box.addView(sectionTitle("Berliner Sender"))
+        stationList.forEachIndexed { i, s ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                background = round(surface, 10); setPadding(dp(16), dp(12), dp(16), dp(12))
+                setOnClickListener { playStation(s, i) }
+            }
+            val txt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            txt.addView(TextView(this).apply { text = s.name; textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(white) })
+            if (s.desc.isNotEmpty()) txt.addView(TextView(this).apply { text = s.desc; textSize = 13f; setTextColor(soft) })
+            row.addView(txt, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(ImageView(this).apply { setImageDrawable(Icon(Icon.Kind.PLAY, teal)); setPadding(dp(8), dp(8), dp(8), dp(8)) }, LinearLayout.LayoutParams(dp(40), dp(40)))
+            box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        }
+    }
+
+    private fun playStation(s: Radio.Station, idx: Int = 0) {
+        if (RadioState.playing) RadioService.stop(this)
+        TrackService.play(this, listOf(Track(-(idx + 1000), s.name, s.desc.ifEmpty { "Live-Radio" }, "", 0, "", emptyList(), s.logo, s.stream, 0)), 0)
     }
 
     private fun renderSchedule(slots: List<Radio.Slot>) {
