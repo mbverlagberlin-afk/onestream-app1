@@ -67,7 +67,7 @@ class MainActivity : Activity() {
     private var radioBtn: ImageView? = null
     private var shownCover = ""
     private var scheduleBox: LinearLayout? = null
-    private var stationBox: LinearLayout? = null
+    private var berlinBox: LinearLayout? = null
 
     private fun radioImg(): String = Radio.LOGO
 
@@ -559,8 +559,8 @@ class MainActivity : Activity() {
         card.addView(radioNext)
         content.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         if (showAds) addAd()
-        stationBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(stationBox)
+        berlinBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.addView(berlinBox)
         scheduleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(scheduleBox)
         shownCover = ""
@@ -599,10 +599,9 @@ class MainActivity : Activity() {
         if (c != shownCover) { shownCover = c; radioCover?.let { Img.load(it, c, 600) } }
     }
 
-    private var stationBox: LinearLayout? = null
 
     private fun renderStations() {
-        val box = stationBox ?: return
+        val box = berlinBox ?: return
         box.removeAllViews()
         if (stationList.isEmpty()) return
         box.addView(sectionTitle("Berliner Sender"))
