@@ -11,7 +11,7 @@ import java.net.URL
 /**
  * Awin-Partnerwerbung (Originalbanner der Partner). Die Liste kommt aus ads.json im Repo
  * und kann ohne App-Update gepflegt werden. Nur https-Adressen werden verwendet.
- * Mit Pro wird keine Werbung geladen oder angezeigt.
+ * Mit Premium wird keine Werbung geladen oder angezeigt.
  */
 object Ads {
     private const val FEED = "https://raw.githubusercontent.com/mbverlagberlin-afk/oneclean/main/ads.json"
@@ -117,13 +117,6 @@ object Ads {
             if (small.isNotEmpty()) return small.random().random()
         }
         return ads.random()
-    }
-
-    /** Anzeige für den Vollbild-Moment: Partnerbanner (300x600 bevorzugt), sonst normale Anzeige. */
-    fun pickBig(): Ad {
-        val all = byAdvertiser.values.flatten()
-        val tall = all.filter { it.tall }
-        return if (tall.isNotEmpty()) tall.random() else pick()
     }
 
     /** Lädt das Bild einer Anzeige (nicht im UI-Thread aufrufen). */

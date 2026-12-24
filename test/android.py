@@ -1,0 +1,446 @@
+#!/usr/bin/env python3
+"""Bedient die App auf einem Emulator und prüft, ob wirklich etwas spielt.
+
+Musik, Radio und Sender kommen von den echten Servern. Anmeldung und Update laufen gegen einen Testserver in diesem Skript.
+Aufruf: android.py <OneStream-1.7.2.apk> <echte APK> <Test-APK 1.9.0> <Test-APK 1.9.1>
+"""
+import hashlib, http.server, json, os, re, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+
+OLD, REAL, V1, V2 = sys.argv[1:5]
+PKG = "de.onemultimedia.onestream"
+OUT = "test/out"
+os.makedirs(OUT, exist_ok=True)
+results = []
+
+
+def adb(*a):
+    r = subprocess.run(["adb", *a], capture_output=True, text=True, timeout=180, errors="ignore")
+    return (r.stdout + r.stderr).strip()
+
+
+def sh(cmd):
+    return adb("shell", cmd)
+
+
+SDK = int(sh("getprop ro.build.version.sdk"))
+W, H = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
+
+
+def note(*a):
+    print("  ", *a, flush=True)
+    results.append("     " + " ".join(map(str, a)))
+
+
+def nodes():
+    for _ in range(6):
+        sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
+        x = subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui.xml"], capture_output=True).stdout.decode("utf-8", "ignore")
+        if x.startswith("<?xml"):
+            ns = [n.attrib for n in ET.fromstring(x).iter("node")]
+            stuck = next((n["text"] for n in ns if "responding" in n["text"]), None)
+            if stuck and "Klangblick" not in stuck:
+                touch(next(n for n in ns if n["text"] == "Wait"))
+                continue
+            return ns
+        time.sleep(1)
+    return []
+
+
+def find(text, ns, exact=False):
+    for n in ns:
+        for v in (n["text"], n["content-desc"]):
+            if v and ((v.lower() == text.lower()) if exact else (text.lower() in v.lower())):
+                return n
+
+
+def wait(text, secs=30, exact=False):
+    end = time.time() + secs
+    ns = []
+    while time.time() < end:
+        ns = nodes()
+        n = find(text, ns, exact)
+        if n:
+            return n
+        time.sleep(0.7)
+    raise AssertionError(f"„{text}“ nicht gefunden. Sichtbar: {[x['text'] or x['content-desc'] for x in ns if x['text'] or x['content-desc']][:50]}")
+
+
+def box(n):
+    return list(map(int, re.findall(r"\d+", n["bounds"])))
+
+
+def touch(n):
+    a, b, c, d = box(n)
+    sh(f"input tap {(a + c) // 2} {(b + d) // 2}")
+    time.sleep(0.8)
+
+
+def tap(text, secs=30, exact=False):
+    touch(wait(text, secs, exact))
+
+
+def tab(name):
+    ns = [n for n in nodes() if n["text"] == name]
+    touch(max(ns, key=lambda n: box(n)[1]))
+
+
+def scroll_to(text, exact=False):
+    for _ in range(16):
+        n = find(text, nodes(), exact)
+        if n and box(n)[1] < H * 0.74 and box(n)[3] - box(n)[1] > 20:
+            return n
+        sh(f"input swipe {W // 2} {int(H * .65)} {W // 2} {int(H * .35)} 400")
+        time.sleep(0.6)
+    raise AssertionError(f"„{text}“ beim Scrollen nicht gefunden")
+
+
+def shot(name):
+    with open(f"{OUT}/{SDK}-{name}.png", "wb") as f:
+        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+
+
+def start(fresh=True):
+    if fresh:
+        sh(f"am force-stop {PKG}")
+    sh(f"am start -W -n {PKG}/.MainActivity")
+    time.sleep(2)
+
+
+def back():
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1.2)
+
+
+def front():
+    return PKG in sh("dumpsys activity activities | grep -E 'ResumedActivity|mResumed' | head -3")
+
+
+def media():
+    """Zustand (3 = spielt) und Stelle in ms aus der Mediensitzung der App."""
+    d = sh("dumpsys media_session")
+    i = d.find(f"package={PKG}")
+    m = re.search(r"state=PlaybackState \{state=(?:\w+\()?(\d+)\)?, position=(-?\d+).*?updated=(\d+)", d[i:i + 3000], re.S) if i >= 0 else None
+    if not m:
+        return 0, 0
+    state, pos, at = map(int, m.groups())
+    if state == 3:
+        pos += int(float(sh("cat /proc/uptime").split()[0]) * 1000) - at
+    return state, pos
+
+
+def sounding():
+    """Gibt die App laut Android wirklich Ton aus?"""
+    uid = re.search(r"(?:userId|appId)=(\d+)", sh(f"dumpsys package {PKG}")).group(1)
+    return any(f"/{uid}" .replace("/", ":") in l.replace("/", ":") and "state:started" in l for l in sh("dumpsys audio").splitlines())
+
+
+def plays(secs=40):
+    end = time.time() + secs
+    while time.time() < end:
+        if media()[0] == 3 and sounding():
+            a = media()[1]
+            time.sleep(3)
+            s, b = media()
+            if s == 3 and b > a:
+                return True
+        time.sleep(1)
+    return False
+
+
+def install(apk):
+    r = adb("install", "-r", "-g", apk)
+    assert "Success" in r, r
+
+
+def version():
+    return re.search(r"versionName=(\S+)", sh(f"dumpsys package {PKG}")).group(1)
+
+
+def t_umstieg():
+    sh(f"pm uninstall {PKG}")
+    install(OLD)
+    sh("logcat -c")
+    start()
+    time.sleep(6)
+    shot("alt-start")
+    # Nur zum Vergleich: spielt die alte Version das Radio?
+    try:
+        tab("Radio")
+        time.sleep(4)
+        ns = [n for n in nodes() if n["clickable"] == "true" and n["class"].endswith("ImageView")]
+        touch(ns[0])
+        time.sleep(15)
+        shot("alt-radio")
+        note("OneStream 1.7.2 Radio, Ton nach 15 s:", sounding(), [n["text"] for n in nodes() if n["text"]][:8])
+        note([l[-160:] for l in sh("logcat -d | grep -E 'MediaPlayer|NuCached|AndroidRuntime' | grep -E ' [EW] ' | tail -6").splitlines()])
+    except Exception as e:
+        note("alte Version:", e)
+    install(REAL)
+    sh("logcat -c")
+    start()
+    wait("Klangblick")
+    note("Update von 1.7.2 auf", version())
+
+
+def t_startseite():
+    start()
+    wait("Alben", 40, True)
+    time.sleep(5)
+    shot("start")
+    scroll_to("Einzelne Titel")
+    scroll_to("Alle 17 Titel" if find("Alle 17 Titel", nodes()) else "Titel zeigen")
+    shot("start-2")
+    scroll_to("Berliner Radiosender")
+    shot("start-3")
+
+
+def t_album():
+    start()
+    touch(scroll_to("Bailando Bajo Estrellas", True))
+    wait("Abspielen")
+    time.sleep(3)
+    shot("album")
+    tap("Abspielen", exact=True)
+    assert plays(), f"Album spielt nicht: {media()}"
+    tap("Pause", exact=True)
+    time.sleep(1)
+    assert media()[0] == 2, "Pause geht nicht"
+    tap("Weiterspielen", exact=True)
+    assert plays(), "Weiterspielen geht nicht"
+    first = wait("Pause", exact=True)
+    sh(f"input tap {W // 3} {(box(first)[1] + box(first)[3]) // 2}")
+    wait("Nächster Titel")
+    time.sleep(2)
+    shot("player")
+    tap("Nächster Titel")
+    assert plays(), "Nächster Titel spielt nicht"
+    wait("Bailando Bajo Estrellas")
+    b = box(wait("Stelle im Titel"))
+    sh(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}")
+    time.sleep(1)
+    assert plays() and media()[1] > 80000, f"Springen im Titel geht nicht: {media()}"
+    back()
+    assert front(), "Zurück aus dem Player hat die App beendet"
+    wait("Abspielen")
+    back()
+    assert front(), "Zurück aus dem Album hat die App beendet"
+    wait("Alben", exact=True)
+    sh("input keyevent KEYCODE_HOME")
+    time.sleep(20)
+    assert plays(), "Musik läuft im Hintergrund nicht weiter"
+    sh("cmd statusbar expand-notifications")
+    time.sleep(3)
+    shot("benachrichtigung")
+    sh("cmd statusbar collapse")
+
+
+def t_titel_ohne_album():
+    start()
+    touch(scroll_to("Letters from the Coast", True))
+    assert plays(), "Einzelner Titel spielt nicht"
+
+
+def t_hoerbuch():
+    start()
+    scroll_to("Hörbücher", True)
+    touch(scroll_to("Systemfehler"))
+    tap("Abspielen", exact=True)
+    assert plays(), "Hörbuch spielt nicht"
+
+
+def t_radio():
+    start()
+    tab("Radio")
+    tap("Live hören")
+    assert plays(60), f"Radio spielt nicht: {media()}"
+    s, pos = media()
+    j = json.load(urllib.request.urlopen("https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now", timeout=30))
+    now = j["current"]["offset"]
+    diff = abs(media()[1] / 1000 - now)
+    note(f"Sender bei Sekunde {now:.0f}, App {diff:.1f} s daneben")
+    shot("radio")
+    rest = j["current"]["duration"] - now
+    assert diff < 15 or rest < 10, f"nicht live: {diff}"
+    # Über das Ende des laufenden Stücks hinaus hören
+    time.sleep(min(rest, 330) + 25)
+    assert plays(60), f"Radio bleibt nach dem Titelwechsel stehen: {media()}"
+    j = json.load(urllib.request.urlopen("https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now", timeout=30))
+    note(f"nach dem Titelwechsel {abs(media()[1] / 1000 - j['current']['offset']):.1f} s daneben, es läuft {j['current']['meta'].get('title')}")
+    m = wait("Wiedergabe beenden")
+    sh(f"input tap {W // 3} {(box(m)[1] + box(m)[3]) // 2}")
+    time.sleep(3)
+    shot("radio-player")
+    back()
+    sh("input keyevent 85")
+    time.sleep(2)
+    assert media()[0] == 2, "Pause per Taste geht nicht"
+    time.sleep(6)
+    sh("input keyevent 85")
+    assert plays(60), "Weiterhören per Taste geht nicht"
+
+
+def t_sender():
+    names = [s["name"] for s in json.load(urllib.request.urlopen("https://oneberlinmedia.de/wp-json/oneberlin-app/v1/stations", timeout=30))]
+    start()
+    tab("Radio")
+    bad = []
+    for n in names:
+        try:
+            touch(scroll_to(n, True))
+            if not plays(25):
+                bad.append(n)
+        except AssertionError as e:
+            bad.append(f"{n} ({str(e)[:80]})")
+    shot("sender")
+    note("Sender spielen:", len(names) - len(bad), "von", len(names), "| nicht:", bad)
+    assert len(bad) <= len(names) // 2, bad
+
+
+def t_suche():
+    start()
+    tab("Suche")
+    time.sleep(2)
+    shot("suche")
+    touch(next(n for n in nodes() if n["class"].endswith("EditText")))
+    sh("input text Sommer")
+    wait("Sommernächte voller Liebe")
+    shot("suche-2")
+
+
+def t_offline():
+    start()
+    wait("Alben", exact=True)
+    sh("svc wifi disable; svc data disable")
+    time.sleep(4)
+    try:
+        start()
+        wait("Alben", exact=True)
+        touch(scroll_to("Letters from the Coast", True))
+        wait("Prüfe deine Internetverbindung", 60)
+        shot("offline")
+    finally:
+        sh("svc wifi enable; svc data enable")
+        time.sleep(12)
+    touch(wait("Letters from the Coast", exact=True))
+    assert plays(60), "Nach der Rückkehr des Netzes spielt nichts"
+
+
+class Server(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def send(self, code, body, kind="application/json"):
+        body = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(code); self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(body))); self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        q = urllib.parse.parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
+        u, p = q.get("user", [""])[0], q.get("pass", [""])[0]
+        if p == "richtig" and u in ("frei", "premium", "datum"):
+            self.send(200, {"token": u, "name": u.capitalize(), "plan": "free"})
+        else:
+            self.send(401, {"error": "x"})
+
+    def do_GET(self):
+        t = (self.headers.get("Authorization") or "").replace("Bearer ", "")
+        if self.path == "/me":
+            if t == "frei": self.send(200, {"name": "Frei", "plan": "free", "plan_meta": {"premium_until": "2020-01-01"}})
+            elif t == "premium": self.send(200, {"name": "Premium", "plan": "premium", "plan_meta": {}})
+            elif t == "datum": self.send(200, {"name": "Datum", "plan": "free", "plan_meta": {"premium_until": str(int(time.time()) + 86400)}})
+            else: self.send(401, {})
+        elif self.path == "/latest.json":
+            self.send(200, {"tag_name": "v1.9.1", "assets": [{"name": "Klangblick.apk", "browser_download_url": "http://10.0.2.2:8098/neu.apk", "digest": "sha256:" + hashlib.sha256(open(V2, "rb").read()).hexdigest()}]})
+        elif self.path == "/neu.apk":
+            self.send(200, open(V2, "rb").read(), "application/vnd.android.package-archive")
+        else: self.send(404, {})
+
+
+def login(u, p):
+    f = [n for n in nodes() if n["class"].endswith("EditText")]
+    for n, v in zip(f, (u, p)):
+        touch(n)
+        sh("input keyevent KEYCODE_MOVE_END " + "KEYCODE_DEL " * 12)
+        sh(f"input text {v}")
+    sh("input keyevent 66")
+
+
+def t_konto():
+    sh(f"pm uninstall {PKG}")
+    install(V1)
+    start()
+    tab("Konto")
+    shot("konto")
+    login("frei", "falsch")
+    wait("Das hat nicht geklappt")
+    login("frei", "richtig")
+    wait("Kostenlos, mit Werbung")
+    shot("konto-frei")
+    for u in ("premium", "datum"):
+        touch(scroll_to("Abmelden"))
+        wait("E-Mail oder Benutzername")
+        login(u, "richtig")
+        wait("Premium, ohne Werbung")
+    start()
+    tab("Konto")
+    wait("Premium, ohne Werbung")
+
+
+def t_update():
+    start()
+    tap("Jetzt aktualisieren")
+    wait("Einmal erlauben")
+    tap("Weiter", exact=True)
+    time.sleep(3)
+    n = next((n for n in nodes() if n["checkable"] == "true"), None) or wait("Allow from this source")
+    touch(n)
+    time.sleep(1)
+    back()
+    end = time.time() + 90
+    while time.time() < end and version() != "1.9.1":
+        n = find("Update", [x for x in nodes() if x["class"].endswith("Button") and "installer" in x["package"]]) or find("Install", [x for x in nodes() if x["class"].endswith("Button") and "installer" in x["package"]])
+        if n:
+            shot("update-frage")
+            touch(n)
+        time.sleep(1.5)
+    assert version() == "1.9.1", f"Update nicht installiert, Version {version()}, sichtbar: {[x['text'] for x in nodes() if x['text']][:20]}"
+    start()
+    tab("Konto")
+    scroll_to("Klangblick 1.9.1")
+    wait("Premium, ohne Werbung") if find("Premium, ohne Werbung", nodes()) else None
+
+
+def t_kein_absturz():
+    log = adb("logcat", "-d")
+    bad = [l for l in log.splitlines() if ("FATAL EXCEPTION" in l) or (f"ANR in {PKG}" in l)]
+    i = log.find("FATAL EXCEPTION")
+    mine = f"Process: {PKG}" in log
+    assert not mine and not any("ANR" in b for b in bad), log[i:i + 2500] if mine else bad
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(("0.0.0.0", 8098), Server)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    for s in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        sh(f"settings put global {s} 0")
+    sh("settings put global stay_on_while_plugged_in 7; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -G 8M")
+    fails = 0
+    for t in (t_umstieg, t_startseite, t_album, t_titel_ohne_album, t_hoerbuch, t_radio, t_sender, t_suche, t_offline, t_konto, t_update, t_kein_absturz):
+        a = time.time()
+        try:
+            t()
+            r = f"OK     {t.__name__[2:]} ({time.time() - a:.0f} s)"
+        except Exception as e:
+            fails += 1
+            shot("fehler-" + t.__name__[2:])
+            r = f"FEHLER {t.__name__[2:]}: {e if isinstance(e, AssertionError) else traceback.format_exc()[-600:]}"
+        print(r, flush=True)
+        results.append(r)
+    with open(f"{OUT}/{SDK}-ergebnis.txt", "w") as f:
+        f.write("\n".join(results) + "\n")
+    with open(f"{OUT}/{SDK}-logcat.txt", "w") as f:
+        f.write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search(r"Klangblick|AndroidRuntime|ExoPlayer|ForegroundService|ANR in", l))[-60000:])
+    sys.exit(1 if fails else 0)
+
+
+main()

@@ -1,78 +1,75 @@
 package de.onemultimedia.onestream
 
-import android.graphics.Bitmap
+import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
-/** Zugriff auf die Website: laufendes Programm mit Metadaten, Sendeplan, Bilder. */
+/** Website: laufendes Programm, Sendeplan und Senderliste. */
 object Radio {
+    const val NAME = "OneBerlinRadio"
     private const val BASE = "https://oneberlinmedia.de/wp-json/"
     /** Logo von OneBerlinRadio (Mediathek), erscheint, wenn ein Titel kein eigenes Cover hat. */
     const val LOGO = "https://oneberlinmedia.de/wp-content/uploads/2026/12/OneBerlin-Radio-Bildmarke-sauber.png"
 
-    class Now(
-        val show: String, val src: String?, val offset: Double, val fetchedAt: Long,
-        val title: String, val artist: String, val album: String, val cover: String, val next: List<String>,
-    )
+    class Item(val id: String, val src: String, val title: String, val artist: String, val album: String, val cover: String)
 
-    class Station(val id: Int, val name: String, val stream: String, val desc: String, val logo: String)
+    class Now(val showName: String, val current: Item?, val next: List<Item>, private val offset: Double) {
+        private val at = SystemClock.elapsedRealtime()
+        /** Stelle im laufenden Stück, einschließlich der Zeit seit der Antwort. */
+        fun positionMs() = (offset * 1000).toLong() + SystemClock.elapsedRealtime() - at
+        val title get() = shown?.title ?: current?.title ?: ""
+        val artist get() = shown?.artist ?: current?.artist ?: ""
+        val cover get() = shown?.cover ?: current?.cover ?: ""
+        var shown: Item? = null
+    }
 
-    fun stations(): List<Station> = try {
-        val arr = JSONArray(get("oneberlin-app/v1/stations"))
-        (0 until arr.length()).map {
+    @Volatile var now: Now? = null
+
+    fun show(i: Item) { now?.shown = i }
+
+    class Station(val name: String, val stream: String, val desc: String, val logo: String)
+
+    fun stations(): List<Station> {
+        val arr = JSONArray(Net.get(BASE + "oneberlin-app/v1/stations"))
+        return (0 until arr.length()).map {
             val o = arr.getJSONObject(it)
-            Station(o.optInt("id"), o.optString("name"), o.optString("stream"), o.optString("desc"), o.optString("logo"))
-        }
-    } catch (_: Exception) { emptyList() }
-
-    private fun get(path: String): String {
-        val c = URL(BASE + path).openConnection() as HttpURLConnection
-        c.connectTimeout = 6000; c.readTimeout = 8000
-        c.setRequestProperty("Cache-Control", "no-cache")
-        return c.inputStream.bufferedReader().readText()
+            Station(o.optString("name"), o.optString("stream"), o.optString("desc"), o.optString("logo"))
+        }.filter { it.stream.startsWith("https://") }
     }
 
     fun fetchNow(): Now? {
         for (path in listOf("oneberlin-app/v1/now", "oneradio/v1/now")) {
             try {
-                val j = JSONObject(get(path))
+                val j = JSONObject(Net.get(BASE + path))
                 val cur = j.optJSONObject("current")
-                val meta = cur?.optJSONObject("meta")
-                val nexts = ArrayList<String>()
                 val arr = j.optJSONArray("next") ?: JSONArray()
-                for (i in 0 until arr.length()) {
-                    val m = arr.getJSONObject(i).optJSONObject("meta") ?: continue
-                    val t = m.optString("title"); val a = m.optString("artist")
-                    if (t.isNotEmpty()) nexts.add(if (a.isNotEmpty()) "$t – $a" else t)
-                }
-                return Now(
-                    j.optString("show", ""),
-                    cur?.optString("src")?.takeIf { it.startsWith("https://") },
-                    cur?.optDouble("offset", 0.0) ?: 0.0,
-                    System.currentTimeMillis(),
-                    meta?.optString("title") ?: "", meta?.optString("artist") ?: "",
-                    meta?.optString("album") ?: "", meta?.optString("cover") ?: "", nexts,
-                )
+                val n = Now(j.optString("show"), item(cur), (0 until arr.length()).mapNotNull { item(arr.optJSONObject(it)) }, cur?.optDouble("offset", 0.0) ?: 0.0)
+                now = n
+                return n
             } catch (_: Exception) {
             }
         }
         return null
     }
 
+    private fun item(o: JSONObject?): Item? {
+        val src = o?.optString("src") ?: return null
+        if (!src.startsWith("https://")) return null
+        val m = o.optJSONObject("meta") ?: JSONObject()
+        // Startzeit gehört zur Kennung, damit dasselbe Stück später noch einmal laufen kann
+        return Item(src.substringAfterLast('/') + "@" + o.optLong("start"), src, m.optString("title"), m.optString("artist"), m.optString("album"), m.optString("cover"))
+    }
+
     class Slot(val title: String, val days: List<Int>, val start: String, val end: String, val host: String)
 
-    fun schedule(): List<Slot> = try {
-        val arr = JSONArray(get("oneradio/v1/schedule"))
-        (0 until arr.length()).map {
+    fun schedule(): List<Slot> {
+        val arr = JSONArray(Net.get(BASE + "oneradio/v1/schedule"))
+        return (0 until arr.length()).map {
             val o = arr.getJSONObject(it)
             val d = o.optJSONArray("days") ?: JSONArray()
             Slot(o.optString("title"), (0 until d.length()).map { i -> d.getInt(i) }, o.optString("start"), o.optString("end"), o.optString("host"))
         }
-    } catch (_: Exception) { emptyList() }
-
-    fun image(url: String): Bitmap? = Img.get(url, 512)
+    }
 
     fun dayLabel(days: List<Int>): String {
         val names = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")

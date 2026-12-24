@@ -1,3 +1,16 @@
-# OneStream
+# Klangblick
 
-Android-App für OneBerlinRadio (live) und OneStream von OneBerlinMedia.
+Android-App von OneBerlinMedia: OneBerlinRadio live, Musik und Hörbücher von OneBerlinRecords und Berliner Radiosender.
+Bis Version 1.7.2 hieß die App OneStream.
+
+## Aufbau
+- `Playback.kt`: ein Abspieler (Media3 ExoPlayer) für Titel, Live-Radio und andere Sender, `PlayerService.kt` hält ihn im Hintergrund am Leben
+- `Model.kt`: Katalog von `/wp-json/onestream/v1/catalog`, Anmeldung über das Plugin in `plugin/`
+- `Radio.kt`: laufendes Programm, Senderliste, Sendungen
+- Paketname `de.onemultimedia.onestream` und `release.keystore` müssen bleiben, sonst bekommen installierte Apps keine Updates mehr.
+
+## Neue Version veröffentlichen
+`VERSION` und `CHANGELOG.md` anpassen und auf `main` bringen. GitHub baut, testet auf Android 10, 14 und 16 und veröffentlicht nur bei bestandenem Test.
+
+## Fremde Bestandteile
+- AndroidX Media3 und Material Icons von Google, Apache-Lizenz 2.0

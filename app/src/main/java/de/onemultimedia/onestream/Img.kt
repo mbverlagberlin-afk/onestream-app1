@@ -8,8 +8,6 @@ import android.os.Looper
 import android.util.LruCache
 import android.widget.ImageView
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.Executors
 
@@ -29,38 +27,30 @@ object Img {
     private fun name(url: String): String =
         MessageDigest.getInstance("MD5").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    /** Blockierend (für Hintergrund-Threads): holt das Bild höchstens maxPx breit. */
-    fun get(url: String, maxPx: Int): Bitmap? {
-        if (url.isEmpty() || !::dir.isInitialized) return null
-        val key = "$url@$maxPx"
-        synchronized(mem) { mem.get(key)?.let { return it } }
-        return try {
-            val f = File(dir, name(url))
-            if (!f.exists() || f.length() == 0L) {
-                val tmp = File(dir, name(url) + ".tmp")
-                val c = URL(url).openConnection() as HttpURLConnection
-                c.connectTimeout = 8000; c.readTimeout = 10000
-                c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
-                tmp.renameTo(f)
-            }
-            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(f.path, o)
-            var s = 1
-            while (o.outWidth / (s * 2) >= maxPx && o.outHeight / (s * 2) >= maxPx) s *= 2
-            val b = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s })
-            if (b != null) synchronized(mem) { mem.put(key, b) }
-            b
-        } catch (_: Exception) { null }
-    }
+    private fun get(url: String, maxPx: Int): Bitmap? = try {
+        val f = File(dir, name(url))
+        if (f.length() == 0L) {
+            val tmp = File.createTempFile("bild", null, dir)
+            Net.open(url).inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+            tmp.renameTo(f)
+        }
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(f.path, o)
+        var s = 1
+        while (o.outWidth / (s * 2) >= maxPx && o.outHeight / (s * 2) >= maxPx) s *= 2
+        val b = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s })
+        if (b == null) f.delete() else synchronized(mem) { mem.put("$url@$maxPx", b) }
+        b
+    } catch (_: Exception) { null }
 
-    fun load(view: ImageView, url: String, maxPx: Int = 400, done: (() -> Unit)? = null) {
+    /** Zeigt das Bild, sobald es da ist. Bis dahin (und ohne Bild) bleibt der Platzhalter der Ansicht stehen. */
+    fun load(view: ImageView, url: String, maxPx: Int, done: () -> Unit) {
         view.tag = url
-        if (url.isEmpty()) { view.setImageDrawable(null); return }
-        synchronized(mem) { mem.get("$url@$maxPx") }?.let { view.setImageBitmap(it); done?.invoke(); return }
-        view.setImageDrawable(null)
+        if (url.isEmpty()) return
+        synchronized(mem) { mem.get("$url@$maxPx") }?.let { view.setImageBitmap(it); done(); return }
         pool.execute {
             val b = get(url, maxPx) ?: return@execute
-            main.post { if (view.tag == url) { view.setImageBitmap(b); done?.invoke() } }
+            main.post { if (view.tag == url) { view.setImageBitmap(b); done() } }
         }
     }
 }
