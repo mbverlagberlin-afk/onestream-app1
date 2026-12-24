@@ -50,6 +50,8 @@ jobs:
 
   testen:
     needs: bauen
+    env:
+      APP: ${{ matrix.app }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -57,6 +59,7 @@ jobs:
       matrix:
         api: [34]
         nr: [1, 2, 3]
+        app: [neu, alt]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
