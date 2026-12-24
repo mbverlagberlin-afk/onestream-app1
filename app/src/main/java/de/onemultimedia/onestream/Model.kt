@@ -35,14 +35,13 @@ class Album(val name: String, val artist: String, val year: String, val cover: S
     val genres get() = tracks.flatMap { it.genres }.distinct()
 }
 
-/** Anmeldung und Hörer-Stufe. */
+/** Anmeldung mit dem Konto der Website. */
 object Session {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("onestream", Context.MODE_PRIVATE)
     private fun token(ctx: Context): String? = prefs(ctx).getString("token", null)?.takeIf { it.isNotEmpty() }
     fun name(ctx: Context): String = prefs(ctx).getString("name", "") ?: ""
     fun loggedIn(ctx: Context) = token(ctx) != null
-    fun isPremium(ctx: Context) = loggedIn(ctx) && prefs(ctx).getString("plan", "free") == "premium"
-    fun logout(ctx: Context) = prefs(ctx).edit().remove("token").remove("name").remove("plan").apply()
+    fun logout(ctx: Context) = prefs(ctx).edit().remove("token").remove("name").apply()
 
     /** null = angemeldet, sonst eine Meldung für den Hörer. */
     fun login(ctx: Context, user: String, pass: String): String? {
@@ -52,7 +51,7 @@ object Session {
             c.requestMethod = "POST"; c.doOutput = true
             c.outputStream.use { it.write(("user=" + URLEncoder.encode(user, "UTF-8") + "&pass=" + URLEncoder.encode(pass, "UTF-8")).toByteArray()) }
             val j = JSONObject(Net.read(c))
-            prefs(ctx).edit().putString("token", j.getString("token")).putString("name", j.optString("name")).putString("plan", j.optString("plan", "free")).apply()
+            prefs(ctx).edit().putString("token", j.getString("token")).putString("name", j.optString("name")).apply()
             refresh(ctx)
             null
         } catch (e: Net.Status) {
@@ -61,29 +60,18 @@ object Session {
         } catch (_: Exception) { "Keine Verbindung. Bitte Internet prüfen und noch einmal versuchen." }
     }
 
-    /** Fragt die Website, ob das Konto Premium hat. Nur ein abgelaufener Zugang meldet ab, kein Netzfehler. Gibt an, ob es geklappt hat. */
+    /** Fragt die Website, ob die Anmeldung noch gilt. Nur ein abgelaufener Zugang meldet ab, kein Netzfehler. Gibt an, ob es geklappt hat. */
     fun refresh(ctx: Context): Boolean {
         val t = token(ctx) ?: return false
         return try {
             val j = JSONObject(Net.read(Net.open(BuildConfig.LOGIN_API + "me", t)))
-            prefs(ctx).edit().putString("name", j.optString("name", name(ctx))).putString("plan", if (premium(j)) "premium" else "free").apply()
+            prefs(ctx).edit().putString("name", j.optString("name", name(ctx))).apply()
             true
         } catch (e: Net.Status) { if (e.code == 401) logout(ctx); false } catch (_: Exception) { false }
     }
-
-    /** Premium laut Website, oder ein Premium-Ablaufdatum in den Kontodaten, das noch nicht vorbei ist. */
-    private fun premium(j: JSONObject): Boolean {
-        if (j.optString("plan") == "premium") return true
-        val meta = j.optJSONObject("plan_meta") ?: return false
-        return meta.keys().asSequence().filter { it.contains("premium", true) }.any { k ->
-            val v = meta.optString(k).trim()
-            val sec = v.toLongOrNull() ?: try { java.time.LocalDate.parse(v.take(10)).plusDays(1).toEpochDay() * 86400 } catch (_: Exception) { 0L }
-            sec > System.currentTimeMillis() / 1000
-        }
-    }
 }
 
-/** Alles zum Hören, direkt aus dem Streaming-Katalog der Website. */
+/** Nur was im OneStream-Plugin der Website für das Streaming veröffentlicht und freigegeben ist. Gesperrte Titel erscheinen nicht. */
 object Library {
     private const val URL = "https://oneberlinmedia.de/wp-json/onestream/v1/catalog"
     @Volatile var albums: List<Album> = emptyList()
@@ -126,7 +114,7 @@ object Library {
 
         val raw = items.optJSONArray("track").objects()
         val years = raw.associate { it.optInt("id") to it.optString("year") }
-        val all = raw.map(::track)
+        val all = raw.map(::track).filter { it.url.isNotEmpty() }
         val byId = all.associateBy { it.id }
         val used = HashSet<Int>()
         val out = ArrayList<Album>()
@@ -148,13 +136,13 @@ object Library {
         }
         albums = out
         singles = all.filter { it.id !in used }
-        podcasts = items.optJSONArray("podcast").objects().map(::track)
+        podcasts = items.optJSONArray("podcast").objects().map(::track).filter { it.url.isNotEmpty() }
         books = items.optJSONArray("audiobook").objects().map { b ->
             val chapters = b.optJSONArray("chapters").objects().mapIndexed { i, c ->
                 Track(-(b.optInt("id") * 100 + i + 1), c.optString("title"), b.optString("artist"), b.optString("title"), i + 1, emptyList(), b.optString("cover"), c.optString("src").let { if (it.startsWith("/")) "https://oneberlinmedia.de$it" else it })
             }
             Album(b.optString("title"), b.optString("artist"), b.optString("year"), b.optString("cover"), chapters, "Hörbuch", "Kapitel", b.optString("text"))
-        }.filter { it.tracks.isNotEmpty() }
+        }.filter { b -> b.tracks.isNotEmpty() && b.tracks.all { it.url.isNotEmpty() } }
         genres = all.flatMap { it.genres }.distinct()
         loaded = true
     }

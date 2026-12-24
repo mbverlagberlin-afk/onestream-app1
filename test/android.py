@@ -223,8 +223,9 @@ def t_startseite():
     scroll_to("Einzelne Titel")
     scroll_to("Alle 17 Titel" if find("Alle 17 Titel", nodes()) else "Titel zeigen")
     shot("start-2")
-    scroll_to("Berliner Radiosender")
+    scroll_to("Hörbücher")
     shot("start-3")
+    assert not find("Anzeige", nodes(), True), "Werbung ist noch da"
 
 
 def t_album():
@@ -327,15 +328,18 @@ def t_sender():
     names = [s["name"] for s in json.load(urllib.request.urlopen("https://oneberlinmedia.de/wp-json/oneberlin-app/v1/stations", timeout=30))]
     start()
     tab("Radio")
+    scroll_to("Weitere Sender aus Berlin")
     bad = []
-    for n in names:
+    for i, n in enumerate(names):
+        if i == 4:
+            shot("sender")
         try:
             touch(scroll_to(n, True))
             if not plays(25):
                 bad.append(n)
         except AssertionError as e:
             bad.append(f"{n} ({str(e)[:80]})")
-    shot("sender")
+    shot("sender-2")
     note("Sender spielen:", len(names) - len(bad), "von", len(names), "| nicht:", bad)
     assert len(bad) <= len(names) // 2, bad
 
@@ -380,7 +384,7 @@ class Server(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         q = urllib.parse.parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
         u, p = q.get("user", [""])[0], q.get("pass", [""])[0]
-        if p == "richtig" and u in ("frei", "premium", "datum"):
+        if p == "richtig" and u == "frei":
             self.send(200, {"token": u, "name": u.capitalize(), "plan": "free"})
         else:
             self.send(401, {"error": "x"})
@@ -388,9 +392,7 @@ class Server(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         t = (self.headers.get("Authorization") or "").replace("Bearer ", "")
         if self.path == "/me":
-            if t == "frei": self.send(200, {"name": "Frei", "plan": "free", "plan_meta": {"premium_until": "2020-01-01"}})
-            elif t == "premium": self.send(200, {"name": "Premium", "plan": "premium", "plan_meta": {}})
-            elif t == "datum": self.send(200, {"name": "Datum", "plan": "free", "plan_meta": {"premium_until": str(int(time.time()) + 86400)}})
+            if t == "frei": self.send(200, {"name": "Frei"})
             else: self.send(401, {})
         elif self.path == "/latest.json":
             self.send(200, {"tag_name": "v1.9.1", "assets": [{"name": "Klangblick.apk", "browser_download_url": "http://10.0.2.2:8098/neu.apk", "digest": "sha256:" + hashlib.sha256(open(V2, "rb").read()).hexdigest()}]})
@@ -417,16 +419,14 @@ def t_konto():
     login("frei", "falsch")
     wait("Das hat nicht geklappt")
     login("frei", "richtig")
-    wait("Kostenlos, mit Werbung")
+    wait("Alles kostenlos, ohne Werbung")
     shot("konto-frei")
-    for u in ("premium", "datum"):
-        touch(scroll_to("Abmelden"))
-        wait("E-Mail oder Benutzername")
-        login(u, "richtig")
-        wait("Premium, ohne Werbung")
     start()
     tab("Konto")
-    wait("Premium, ohne Werbung")
+    wait("Alles kostenlos, ohne Werbung")
+    touch(scroll_to("Abmelden"))
+    wait("E-Mail oder Benutzername")
+    assert not find("Premium", nodes()), "Premium ist noch zu sehen"
 
 
 def t_update():
@@ -450,7 +450,6 @@ def t_update():
     start()
     tab("Konto")
     scroll_to("Klangblick 1.9.1")
-    wait("Premium, ohne Werbung") if find("Premium, ohne Werbung", nodes()) else None
 
 
 def t_kein_absturz():

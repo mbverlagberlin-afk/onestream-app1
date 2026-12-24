@@ -132,7 +132,6 @@ class MainActivity : Activity() {
             message = m; st?.let { stations = it }; sl?.let { slots = it }
             if (pages.size == 1 && tab in intArrayOf(0, 2)) select(tab, keep = true)
         }
-        background({ Ads.refresh(this) }) {}
     }
 
     // ---------- Zurück ----------
@@ -253,7 +252,6 @@ class MainActivity : Activity() {
                 if (n < Library.singles.size) b.addView(ui.button("Alle ${Library.singles.size} Titel zeigen", false) { filter = "Musik"; select(0) }, ui.lp(-1, -2, top = 10))
             }
         }
-        ad(b)
         if ((all || filter == "Hörbücher") && Library.books.isNotEmpty()) {
             b.addView(ui.heading("Hörbücher"))
             if (all) b.addView(ui.strip(Library.books.map(::albumTile), 14)) else grid(b, Library.books.map(::albumTile))
@@ -261,15 +259,6 @@ class MainActivity : Activity() {
         if ((all || filter == "Podcasts") && Library.podcasts.isNotEmpty()) {
             b.addView(ui.heading("Podcasts"))
             trackList(p, b, Library.podcasts, Library.podcasts.size)
-        }
-        if (all && stations.isNotEmpty()) {
-            b.addView(ui.heading("Berliner Radiosender"))
-            b.addView(ui.strip(stations.map { s ->
-                ui.asButton(ui.col(Gravity.CENTER_HORIZONTAL), "${s.name} abspielen") { Playback.playStation(this, s) }.apply {
-                    addView(stationLogo(s, 38), ui.lp(76, 76))
-                    addView(ui.text(s.name, 13f, ui.ink, false, 2).apply { gravity = Gravity.CENTER }, ui.lp(84, -2, top = 8))
-                }
-            }, 12))
         }
     }
 
@@ -361,8 +350,6 @@ class MainActivity : Activity() {
     private fun play(list: List<Track>, i: Int, shuffled: Boolean = false) {
         val t = list.getOrNull(i) ?: return
         when {
-            t.url.isEmpty() -> AlertDialog.Builder(this).setTitle("Dieser Titel ist gesperrt").setMessage("Auf der Website ist er gerade nur mit Konto oder Premium freigegeben.")
-                .setPositiveButton("Zum Konto") { _, _ -> closePlayer(); select(3) }.setNegativeButton("Schließen", null).show()
             Playback.track?.id == t.id && !shuffled -> Playback.toggle(this)
             else -> Playback.playTracks(this, list, i, shuffled)
         }
@@ -384,7 +371,6 @@ class MainActivity : Activity() {
         b.addView(r, ui.lp(-1, -2, top = 20, bottom = 12))
         if (a.text.isNotEmpty()) b.addView(ui.para(a.text))
         trackList(p, b, a.tracks, a.tracks.size, numbers = true) { t -> t.artist.takeIf { it != a.artist } ?: "" }
-        ad(b)
     }
 
     // ---------- Suche ----------
@@ -393,7 +379,7 @@ class MainActivity : Activity() {
         val b = p.box
         b.addView(ui.title("Suche"))
         val out = ui.col()
-        val input = field("Titel, Album, Künstler oder Sender").apply { imeOptions = EditorInfo.IME_ACTION_SEARCH }
+        val input = field("Titel, Album oder Künstler").apply { imeOptions = EditorInfo.IME_ACTION_SEARCH }
         b.addView(input, ui.lp(-1, -2, top = 14)); b.addView(out)
         fun show(q: String) {
             out.removeAllViews(); p.refresh.clear()
@@ -418,11 +404,9 @@ class MainActivity : Activity() {
             }
             val albums = (Library.albums + Library.books).filter { hit(it.name, it.artist, *it.genres.toTypedArray()) }
             val tracks = (Library.tracks + Library.podcasts).filter { hit(it.title, it.artist, it.album, *it.genres.toTypedArray()) }
-            val st = stations.filter { hit(it.name, it.desc) }
-            if (albums.isEmpty() && tracks.isEmpty() && st.isEmpty()) out.addView(ui.para("Nichts gefunden für „${q.trim()}“."), ui.lp(-1, -2, top = 16))
+            if (albums.isEmpty() && tracks.isEmpty()) out.addView(ui.para("Nichts gefunden für „${q.trim()}“."), ui.lp(-1, -2, top = 16))
             if (albums.isNotEmpty()) { out.addView(ui.heading("Alben und Hörbücher")); out.addView(ui.strip(albums.map(::albumTile), 14)) }
             if (tracks.isNotEmpty()) { out.addView(ui.heading("Titel")); trackList(p, out, tracks, tracks.size) }
-            if (st.isNotEmpty()) { out.addView(ui.heading("Sender")); st.forEach { stationRow(p, out, it) } }
         }
         input.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(e: Editable?) { show(e.toString()); p.refresh.forEach { it() } }
@@ -445,11 +429,14 @@ class MainActivity : Activity() {
         val b = p.box
         b.addView(ui.title("Radio"))
         b.addView(liveCard(p), ui.lp(-1, -2, top = 16))
-        ad(b)
+        program(b)
         if (stations.isNotEmpty()) {
-            b.addView(ui.heading("Berliner Radiosender"))
+            b.addView(ui.heading("Weitere Sender aus Berlin"))
             stations.forEach { stationRow(p, b, it) }
         }
+    }
+
+    private fun program(b: LinearLayout) {
         if (slots.isEmpty()) return
         b.addView(ui.heading("Sendungen auf ${Radio.NAME}"))
         val cal = Calendar.getInstance()
@@ -465,13 +452,15 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun stationLogo(s: Radio.Station, radius: Int): View {
-        val box = ui.cover(s.logo, s.name, radius, 200, R.drawable.i_radio)
-        if (s.logo.isEmpty()) {
-            box.removeViewAt(0)
-            val short = s.name.split(" ").filter { it.first().isLetterOrDigit() }.let { w -> if (w.size > 1) w.take(2).joinToString("") { it.take(1) } else s.name.take(2) }.uppercase()
-            box.addView(ui.text(short, 18f, Color.WHITE, true).apply { gravity = Gravity.CENTER }, FrameLayout.LayoutParams(-1, -1))
-        }
+    /** Original-Logo auf ruhiger Fläche. Ein auf der Website hinterlegtes Logo hat Vorrang. */
+    private fun stationLogo(s: Radio.Station): View {
+        val own = StationLogos.of(s.name)
+        if (own == null && s.logo.isNotEmpty()) return ui.cover(s.logo, s.name, 14, 200, R.drawable.i_radio)
+        if (own == null) return ui.text(s.name, 14f, ui.page, true, 2).apply { gravity = Gravity.CENTER; background = ui.bg(Color.WHITE, 14); setPadding(ui.dp(6), 0, ui.dp(6), 0) }
+        val box = FrameLayout(this).apply { background = ui.bg(if (own.dark) Color.BLACK else Color.WHITE, 14); clipToOutline = true }
+        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(own.res); setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6)) }
+        box.addView(img, FrameLayout.LayoutParams(-1, -1))
+        if (s.logo.isNotEmpty()) Img.load(img, s.logo, 300) {}
         return box
     }
 
@@ -479,7 +468,7 @@ class MainActivity : Activity() {
         fun on() = Playback.mode == Playback.Mode.STATION && Playback.station?.stream == s.stream
         val r = ui.asButton(ui.row(), null) { if (on()) Playback.toggle(this) else Playback.playStation(this, s) }
             .apply { background = ui.ripple(ui.bg(ui.card, 18), 18); setPadding(ui.dp(12), ui.dp(10), ui.dp(14), ui.dp(10)) }
-        r.addView(stationLogo(s, 14), ui.lp(52, 52, end = 14))
+        r.addView(stationLogo(s), ui.lp(92, 56, end = 14))
         val c = ui.col()
         c.addView(ui.text(s.name, 16f, ui.ink, true, 1))
         val sub = ui.text(s.desc, 13f, ui.muted, false, 1)
@@ -501,17 +490,16 @@ class MainActivity : Activity() {
         val b = p.box
         b.addView(ui.title("Konto"))
         updateCard()?.let { b.addView(it, ui.lp(-1, -2, top = 16)) }
-        val premium = Session.isPremium(this)
         if (Session.loggedIn(this)) {
             val r = ui.row().apply { background = ui.bg(ui.card, 22); setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(18)) }
             r.addView(ui.text(Session.name(this).take(1).uppercase().ifEmpty { "?" }, 22f, Color.WHITE, true).apply { gravity = Gravity.CENTER; background = ui.brand(28) }, ui.lp(56, 56, end = 16))
             val c = ui.col()
             c.addView(ui.text(Session.name(this).ifEmpty { "Angemeldet" }, 19f, ui.ink, true, 1))
-            c.addView(ui.text(if (premium) "Premium, ohne Werbung" else "Kostenlos, mit Werbung", 14f, ui.accent, true), ui.lp(-1, -2, top = 3))
+            c.addView(ui.text("Alles kostenlos, ohne Werbung", 14f, ui.accent, true), ui.lp(-1, -2, top = 3))
             r.addView(c, ui.lp(0, -2, 1f))
             b.addView(r, ui.lp(-1, -2, top = 16))
         } else {
-            b.addView(ui.para("Du kannst alles ohne Konto hören. Mit Premium verschwindet die Werbung, dafür meldest du dich hier an."))
+            b.addView(ui.para("Alles in Klangblick ist kostenlos und ohne Werbung. Ein Konto brauchst du dafür nicht. Wenn du auf oneberlinmedia.de eins hast, kannst du dich hier anmelden."))
             val user = field("E-Mail oder Benutzername").apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS; setAutofillHints(View.AUTOFILL_HINT_USERNAME); imeOptions = EditorInfo.IME_ACTION_NEXT }
             val pass = field("Passwort", true).apply { setAutofillHints(View.AUTOFILL_HINT_PASSWORD); imeOptions = EditorInfo.IME_ACTION_DONE }
             b.addView(user, ui.lp(-1, -2, top = 8)); b.addView(pass, ui.lp(-1, -2, top = 10))
@@ -531,27 +519,11 @@ class MainActivity : Activity() {
             links.addView(ui.button("Passwort neu", false) { web("https://oneberlinmedia.de/mein-konto/lost-password/") }, ui.lp(0, -2, 1f))
             b.addView(links, ui.lp(-1, -2, top = 4))
         }
-        if (!premium) {
-            val c = ui.col().apply { background = ui.brand(24); setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(20)) }
-            c.addView(ui.text("Premium", 22f, Color.WHITE, true))
-            c.addView(ui.text("Alles ohne Werbung hören. Keine automatische Abbuchung.", 15f, Color.WHITE), ui.lp(-1, -2, top = 4))
-            listOf("1 Monat" to "4,99 €", "6 Monate" to "24,99 €", "12 Monate" to "44,99 €").forEach { (n, pr) ->
-                val r = ui.row().apply { background = ui.bg(0x40000000, 14); setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(12)) }
-                r.addView(ui.text(n, 16f, Color.WHITE, true), ui.lp(0, -2, 1f)); r.addView(ui.text(pr, 16f, Color.WHITE, true))
-                c.addView(r, ui.lp(-1, -2, top = 8))
-            }
-            c.addView(ui.asButton(ui.text("Premium auf der Website holen", 16f, ui.page, true), null) { web("https://oneberlinmedia.de/premium/") }
-                .apply { gravity = Gravity.CENTER; background = ui.ripple(ui.bg(Color.WHITE, 26), 26); setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(14)) }, ui.lp(-1, -2, top = 14))
-            b.addView(c, ui.lp(-1, -2, top = 24))
-        }
         val list = ui.col().apply { background = ui.bg(ui.card, 22); setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6)) }
         fun entry(icon: Int, t: String, click: () -> Unit) {
             val r = ui.asButton(ui.row(), null, click).apply { background = ui.ripple(ui.bg(Color.TRANSPARENT, 18), 18); setPadding(ui.dp(14), ui.dp(15), ui.dp(12), ui.dp(15)) }
             r.addView(ui.symbol(icon, ui.accent), ui.lp(24, 24, end = 16)); r.addView(ui.text(t, 16f), ui.lp(0, -2, 1f)); r.addView(ui.symbol(R.drawable.i_chevron_right, ui.muted), ui.lp(22, 22))
             list.addView(r)
-        }
-        if (Session.loggedIn(this) && !premium) entry(R.drawable.i_refresh, "Premium gekauft? Status prüfen") {
-            background({ Session.refresh(this) }) { ok -> toast(if (!ok) "Keine Verbindung." else if (Session.isPremium(this)) "Premium ist aktiv." else "Für dieses Konto ist kein Premium eingetragen."); select(3) }
         }
         entry(R.drawable.i_system_update, "Nach Updates suchen") { checkUpdate(true) }
         entry(R.drawable.i_person, "Datenschutz") { web("https://oneberlinmedia.de/datenschutz/") }
@@ -765,23 +737,6 @@ class MainActivity : Activity() {
         playerBox.visibility = View.VISIBLE
         body.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         updateBack()
-    }
-
-    // ---------- Werbung (Awin) ----------
-
-    private fun ad(parent: LinearLayout) {
-        if (Session.isPremium(this)) return
-        val box = ui.col(Gravity.CENTER_HORIZONTAL).apply { visibility = View.GONE; background = ui.bg(ui.card, 20); setPadding(ui.dp(8), ui.dp(8), ui.dp(8), ui.dp(12)) }
-        box.addView(ui.text("Anzeige", 12f, ui.muted))
-        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
-        box.addView(img, ui.lp(300, 250, top = 6))
-        parent.addView(box, ui.lp(-1, -2, top = 24))
-        background({ Ads.pick().let { it to Ads.bitmap(it) } }) { (ad, bmp) ->
-            if (bmp == null) return@background
-            img.setImageBitmap(bmp)
-            ui.asButton(img, "Anzeige: ${ad.alt}") { web(ad.click) }
-            box.visibility = View.VISIBLE
-        }
     }
 
     private fun web(url: String) { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { toast("Kein Browser gefunden.") } }

@@ -14,3 +14,4 @@ Bis Version 1.7.2 hieß die App OneStream.
 
 ## Fremde Bestandteile
 - AndroidX Media3 und Material Icons von Google, Apache-Lizenz 2.0
+- Logos der Radiosender: Marken der jeweiligen Sender, nur zur Wiedererkennung
