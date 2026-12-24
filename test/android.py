@@ -245,7 +245,9 @@ def t_album():
     first = wait("Weiterspielen", exact=True)
     sh(f"input tap {W // 3} {(box(first)[1] + box(first)[3]) // 2}")
     # Im laufenden Player ändert sich die Zeit jede Sekunde, das Testwerkzeug liest den Bildschirm dann nicht. Deshalb Positionen vorher merken.
-    nxt, bar, go = wait("Nächster Titel"), wait("Stelle im Titel"), wait("Weiterspielen", exact=True)
+    nxt, bar = wait("Nächster Titel"), wait("Stelle im Titel")
+    # Unter dem Player liegt noch der kleine Player mit gleichnamigem Knopf: den großen nehmen
+    go = max((n for n in nodes() if n["content-desc"] == "Weiterspielen"), key=lambda n: box(n)[2] - box(n)[0])
     touch(go)
     assert plays(), "Weiterspielen im Player geht nicht"
     shot("player")
@@ -340,6 +342,11 @@ def t_sender():
         except AssertionError as e:
             bad.append(f"{n} ({str(e)[:80]})")
     shot("sender-2")
+    m = wait("Wiedergabe beenden")
+    sh(f"input tap {W // 3} {(box(m)[1] + box(m)[3]) // 2}")
+    time.sleep(2)
+    shot("sender-player")
+    back()
     note("Sender spielen:", len(names) - len(bad), "von", len(names), "| nicht:", bad)
     assert len(bad) <= len(names) // 2, bad
 
@@ -447,6 +454,7 @@ def t_update():
             touch(n)
         time.sleep(1.5)
     assert version() == "1.9.1", f"Update nicht installiert, Version {version()}, sichtbar: {[x['text'] for x in nodes() if x['text']][:20]}"
+    time.sleep(8)  # Android beendet die App beim Austausch, das muss vorbei sein
     start()
     tab("Konto")
     scroll_to("Klangblick 1.9.1")

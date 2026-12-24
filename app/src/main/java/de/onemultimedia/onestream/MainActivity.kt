@@ -453,12 +453,12 @@ class MainActivity : Activity() {
     }
 
     /** Original-Logo auf ruhiger Fläche. Ein auf der Website hinterlegtes Logo hat Vorrang. */
-    private fun stationLogo(s: Radio.Station): View {
+    private fun stationLogo(s: Radio.Station, radius: Int = 14, pad: Int = 7): View {
         val own = StationLogos.of(s.name)
-        if (own == null && s.logo.isNotEmpty()) return ui.cover(s.logo, s.name, 14, 200, R.drawable.i_radio)
-        if (own == null) return ui.text(s.name, 14f, ui.page, true, 2).apply { gravity = Gravity.CENTER; background = ui.bg(Color.WHITE, 14); setPadding(ui.dp(6), 0, ui.dp(6), 0) }
-        val box = FrameLayout(this).apply { background = ui.bg(if (own.dark) Color.BLACK else Color.WHITE, 14); clipToOutline = true }
-        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(own.res); setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6)) }
+        if (own == null && s.logo.isNotEmpty()) return ui.cover(s.logo, s.name, radius, 200, R.drawable.i_radio)
+        if (own == null) return ui.text(s.name, 14f, ui.page, true, 2).apply { gravity = Gravity.CENTER; background = ui.bg(Color.WHITE, radius); setPadding(ui.dp(6), 0, ui.dp(6), 0) }
+        val box = FrameLayout(this).apply { background = ui.bg(if (own.dark) Color.BLACK else Color.WHITE, radius); clipToOutline = true }
+        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(own.res); ui.dp(pad).let { setPadding(it, it, it, it) } }
         box.addView(img, FrameLayout.LayoutParams(-1, -1))
         if (s.logo.isNotEmpty()) Img.load(img, s.logo, 300) {}
         return box
@@ -627,7 +627,7 @@ class MainActivity : Activity() {
             btn.setImageResource(if (Playback.playing) R.drawable.i_pause else R.drawable.i_play_arrow)
             btn.contentDescription = if (Playback.playing) "Pause" else "Weiterspielen"
             val key = Playback.cover + Playback.mode + Playback.title
-            if (key != shown) { shown = key; pic.removeAllViews(); pic.addView(ui.cover(Playback.cover, Playback.title, 12, 160, if (Playback.mode == Playback.Mode.MUSIC) R.drawable.i_music_note else R.drawable.i_radio), FrameLayout.LayoutParams(-1, -1)) }
+            if (key != shown) { shown = key; pic.removeAllViews(); pic.addView(playing(12, 4) ?: ui.cover(Playback.cover, Playback.title, 12, 160, if (Playback.mode == Playback.Mode.MUSIC) R.drawable.i_music_note else R.drawable.i_radio), FrameLayout.LayoutParams(-1, -1)) }
         }
     }
 
@@ -640,6 +640,8 @@ class MainActivity : Activity() {
             playerTick?.invoke()
         }
     }
+
+    private fun playing(radius: Int, pad: Int): View? = if (Playback.mode == Playback.Mode.STATION) Playback.station?.let { stationLogo(it, radius, pad) } else null
 
     private fun closePlayer() {
         playerBox.visibility = View.GONE; playerBox.removeAllViews(); playerRefresh = null; playerTick = null
@@ -725,7 +727,7 @@ class MainActivity : Activity() {
             val follow = if (Playback.mode == Playback.Mode.RADIO) Radio.now?.let { n -> n.next.firstOrNull { it.title.isNotEmpty() && it.id != n.shown?.id } } else null
             coming.text = follow?.let { "Danach: " + listOf(it.title, it.artist).filter { s -> s.isNotEmpty() }.joinToString(", ") } ?: ""
             val key = Playback.cover + Playback.mode + Playback.title
-            if (key != shown) { shown = key; pic.removeAllViews(); pic.addView(ui.cover(Playback.cover, Playback.title, 28, 800, if (music) R.drawable.i_music_note else R.drawable.i_radio), FrameLayout.LayoutParams(-1, -1)) }
+            if (key != shown) { shown = key; pic.removeAllViews(); pic.addView(playing(28, 32) ?: ui.cover(Playback.cover, Playback.title, 28, 800, if (music) R.drawable.i_music_note else R.drawable.i_radio), FrameLayout.LayoutParams(-1, -1)) }
         }
         playerTick = {
             val d = Playback.duration
