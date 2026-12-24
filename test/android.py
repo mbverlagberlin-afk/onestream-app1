@@ -104,23 +104,34 @@ def shot(name):
         f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 
 
+def opens():
+    """Startet die App, True sobald ihr erstes Bild zu sehen ist. Der Aufruf selbst darf den Test nicht aufhalten."""
+    p = subprocess.Popen(["adb", "shell", f"am start -W -n {PKG}/.MainActivity"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        return "Complete" in p.communicate(timeout=40)[0]
+    except subprocess.TimeoutExpired:
+        p.kill()
+        return False
+
+
 def start(fresh=True):
     if fresh:
         sh(f"am force-stop {PKG}")
     a = time.time()
-    r = sh(f"timeout 40 am start -W -n {PKG}/.MainActivity")
-    if "Complete" not in r:
-        # Hänger beim Start: festhalten, wo der Hauptfaden steht. Liegt es an der App, ist der Test durchgefallen.
+    if not opens():
+        # Hänger beim Start: festhalten, wo die App steht
         shot("start-haenger")
+        log = sh("logcat -d -t 400 | grep -vE 'uiautomator|AccessibilityNode|AndroidRuntime'")
         adb("root"); time.sleep(3); adb("wait-for-device")
-        sh(f"kill -3 $(pidof {PKG})"); time.sleep(3)
+        pid = sh(f"pidof {PKG}")
+        sh(f"kill -3 {pid}"); time.sleep(4)
         trace = sh("cat $(ls -t /data/anr/* | head -1)")
         i = trace.find('"main"')
-        stack = trace[i:i + 1800] if i >= 0 else "kein Stapel lesbar"
-        note(f"Start nach {time.time() - a:.0f} s nicht fertig:", r[-200:], sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4"), stack)
-        assert "nativePollOnce" in stack, "App hängt beim Start"
-        sh(f"am force-stop {PKG}")
-        assert "Complete" in sh(f"timeout 40 am start -W -n {PKG}/.MainActivity"), "App startet auch beim zweiten Mal nicht"
+        stack = trace[i:i + 2500] if i >= 0 else "kein Stapel lesbar: " + trace[:300]
+        with open(f"{OUT}/{SDK}-haenger.txt", "a") as f:
+            f.write(f"{log}\n\n{trace}\n")
+        note(f"Start nach {time.time() - a:.0f} s nicht fertig, Prozess {pid}:", sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4"), stack)
+        raise AssertionError("App hängt beim Start")
     time.sleep(2)
 
 
@@ -209,7 +220,7 @@ def t_kaltstart():
         start()
         wait("Klangblick")
         sh(f"am force-stop {PKG}")
-        m = re.search(r"TotalTime: (\d+)", sh(f"timeout 40 am start -W -n {PKG}/.MainActivity"))
+        m = re.search(r"TotalTime: (\d+)", sh(f"am start -W -n {PKG}/.MainActivity"))
         ms.append(int(m.group(1)) if m else -1)
     note("Startzeiten in ms:", ms)
     assert -1 not in ms, "ein Start wurde nicht fertig"
@@ -230,6 +241,8 @@ def t_startseite():
 
 def t_album():
     start()
+    wait("Alben", exact=True)
+    time.sleep(5)  # die Startseite ordnet sich nach dem Laden einmal neu
     touch(scroll_to("Bailando Bajo Estrellas", True))
     wait("Abspielen")
     time.sleep(3)
