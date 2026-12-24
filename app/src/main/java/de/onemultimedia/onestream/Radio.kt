@@ -13,10 +13,12 @@ object Radio {
 
     class Item(val id: String, val src: String, val title: String, val artist: String, val album: String, val cover: String)
 
-    class Now(val showName: String, val current: Item?, val next: List<Item>, private val offset: Double) {
+    class Now(val showName: String, val current: Item?, val next: List<Item>, private val offset: Double, private val duration: Double) {
         private val at = SystemClock.elapsedRealtime()
         /** Stelle im laufenden Stück, einschließlich der Zeit seit der Antwort. */
         fun positionMs() = (offset * 1000).toLong() + SystemClock.elapsedRealtime() - at
+        /** Zeit, bis der Sender zum nächsten Stück wechselt. */
+        fun remainingMs() = ((duration * 1000).toLong() - positionMs()).coerceAtLeast(0)
         val title get() = shown?.title ?: current?.title ?: ""
         val artist get() = shown?.artist ?: current?.artist ?: ""
         val cover get() = shown?.cover ?: current?.cover ?: ""
@@ -43,7 +45,7 @@ object Radio {
                 val j = JSONObject(Net.get(BASE + path))
                 val cur = j.optJSONObject("current")
                 val arr = j.optJSONArray("next") ?: JSONArray()
-                val n = Now(j.optString("show"), item(cur), (0 until arr.length()).mapNotNull { item(arr.optJSONObject(it)) }, cur?.optDouble("offset", 0.0) ?: 0.0)
+                val n = Now(j.optString("show"), item(cur), (0 until arr.length()).mapNotNull { item(arr.optJSONObject(it)) }, cur?.optDouble("offset", 0.0) ?: 0.0, cur?.optDouble("duration", 0.0) ?: 0.0)
                 now = n
                 return n
             } catch (_: Exception) {

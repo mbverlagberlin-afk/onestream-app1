@@ -98,7 +98,7 @@ class MainActivity : Activity() {
         refreshPlayer()
         loadAll()
         checkUpdate(false)
-        main.post(object : Runnable { override fun run() { tick?.invoke(); main.postDelayed(this, 500) } })
+        main.post(object : Runnable { override fun run() { tick?.invoke(); main.postDelayed(this, 1000) } })
     }
 
     override fun onResume() {
@@ -621,7 +621,14 @@ class MainActivity : Activity() {
     }
 
     private var miniRefresh: (() -> Unit)? = null
-    private var miniLine: View? = null
+    private var miniLine: Progress? = null
+
+    /** Schmaler Fortschrittsbalken. Zeichnet nur neu, damit Vorleseprogramme nicht jede Sekunde eine Änderung gemeldet bekommen. */
+    private class Progress(act: Activity, private val fill: GradientDrawable) : View(act) {
+        var part = 0f
+            set(v) { if (v != field) { field = v; invalidate() } }
+        override fun onDraw(c: android.graphics.Canvas) { fill.setBounds(0, 0, (width * part).toInt(), height); fill.draw(c) }
+    }
 
     private fun buildMini() {
         val c = ui.asButton(ui.col(), null) { openPlayer() }.apply { background = ui.ripple(ui.bg(ui.card2, 20), 20); clipToOutline = true }
@@ -637,7 +644,7 @@ class MainActivity : Activity() {
         val close = ui.iconButton(R.drawable.i_close, "Wiedergabe beenden", ui.muted, 13) { Playback.stop() }
         r.addView(close, ui.lp(48, 48))
         c.addView(r)
-        val line = View(this).apply { background = ui.brand(0); pivotX = 0f; scaleX = 0f }
+        val line = Progress(this, ui.brand(0))
         c.addView(line, LinearLayout.LayoutParams(-1, ui.dp(3)))
         miniLine = line
         mini.addView(c, FrameLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(10), ui.dp(4), ui.dp(10), ui.dp(2)) })
@@ -657,7 +664,7 @@ class MainActivity : Activity() {
     private fun setTick() {
         tick = {
             val d = Playback.duration
-            miniLine?.scaleX = if (Playback.mode == Playback.Mode.MUSIC && d > 0) (Playback.position.toFloat() / d).coerceIn(0f, 1f) else 0f
+            miniLine?.part = if (Playback.mode == Playback.Mode.MUSIC && d > 0) (Playback.position.toFloat() / d).coerceIn(0f, 1f) else 0f
             playerTick?.invoke()
         }
     }
@@ -750,8 +757,9 @@ class MainActivity : Activity() {
         }
         playerTick = {
             val d = Playback.duration
-            if (!dragging) { bar.progress = if (d > 0) (Playback.position * 1000 / d).toInt() else 0; left.text = clock(Playback.position) }
-            right.text = if (d > 0) clock(d) else ""
+            fun TextView.put(t: String) { if (text.toString() != t) text = t }
+            if (!dragging) { bar.progress = if (d > 0) (Playback.position * 1000 / d).toInt() else 0; left.put(clock(Playback.position)) }
+            right.put(if (d > 0) clock(d) else "")
         }
         playerRefresh?.invoke(); playerTick?.invoke(); setTick()
         playerBox.visibility = View.VISIBLE

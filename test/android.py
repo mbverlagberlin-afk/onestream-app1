@@ -208,15 +208,20 @@ def t_album():
     assert media()[0] == 2, "Pause geht nicht"
     tap("Weiterspielen", exact=True)
     assert plays(), "Weiterspielen geht nicht"
-    first = wait("Pause", exact=True)
+    tap("Pause", exact=True)
+    first = wait("Weiterspielen", exact=True)
     sh(f"input tap {W // 3} {(box(first)[1] + box(first)[3]) // 2}")
-    wait("Nächster Titel")
-    time.sleep(2)
+    # Im laufenden Player ändert sich die Zeit jede Sekunde, das Testwerkzeug liest den Bildschirm dann nicht. Deshalb Positionen vorher merken.
+    nxt, bar, go = wait("Nächster Titel"), wait("Stelle im Titel"), wait("Weiterspielen", exact=True)
+    touch(go)
+    assert plays(), "Weiterspielen im Player geht nicht"
     shot("player")
-    tap("Nächster Titel")
+    touch(nxt)
     assert plays(), "Nächster Titel spielt nicht"
-    wait("Bailando Bajo Estrellas")
-    b = box(wait("Stelle im Titel"))
+    touch(go)
+    assert find("Bailando Bajo Estrellas", nodes(), True), "Nächster Titel wird nicht angezeigt"
+    touch(go)
+    b = box(bar)
     sh(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}")
     time.sleep(1)
     assert plays() and media()[1] > 80000, f"Springen im Titel geht nicht: {media()}"
@@ -265,8 +270,14 @@ def t_radio():
     # Über das Ende des laufenden Stücks hinaus hören
     time.sleep(min(rest, 330) + 25)
     assert plays(60), f"Radio bleibt nach dem Titelwechsel stehen: {media()}"
-    j = json.load(urllib.request.urlopen("https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now", timeout=30))
-    note(f"nach dem Titelwechsel {abs(media()[1] / 1000 - j['current']['offset']):.1f} s daneben, es läuft {j['current']['meta'].get('title')}")
+    for _ in range(3):  # genau beim Wechsel darf es kurz auseinanderliegen
+        j = json.load(urllib.request.urlopen("https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now", timeout=30))
+        diff = abs(media()[1] / 1000 - j["current"]["offset"])
+        if diff < 15:
+            break
+        time.sleep(15)
+    note(f"nach dem Titelwechsel {diff:.1f} s daneben, es läuft {j['current']['meta'].get('title')}")
+    assert diff < 15, "nach dem Titelwechsel nicht mehr live"
     m = wait("Wiedergabe beenden")
     sh(f"input tap {W // 3} {(box(m)[1] + box(m)[3]) // 2}")
     time.sleep(3)

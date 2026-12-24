@@ -187,9 +187,18 @@ object Playback {
                     p.setMediaItems((listOf(n.current) + n.next).map(::radioItem), 0, n.positionMs())
                     p.prepare(); p.play()
                     changed()
+                    checkLater(n)
                 }
             }
         }
+    }
+
+    private var check = 0
+
+    /** Kurz nach jedem Wechsel beim Sender nachsehen. Dateien sind manchmal länger als im Programm angegeben, dann hinge die App sonst hinterher. */
+    private fun checkLater(n: Radio.Now) {
+        val c = ++check
+        later(n.remainingMs() + 8000) { if (c == check) followUp() }
     }
 
     /** Nach jedem Stück: kommende Stücke anhängen und prüfen, ob die App noch im Takt mit dem Sender ist. */
@@ -213,7 +222,7 @@ object Playback {
             p.addMediaItems(coming.map(::radioItem))
         }
         changed()
-        if (at > 0) later(20000) { followUp() }
+        if (at > 0) later(20000) { followUp() } else checkLater(n)
     }
 
     // ---------- Bedienung ----------
