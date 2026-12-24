@@ -198,7 +198,7 @@ class MainActivity : Activity() {
 
     private fun open(fill: (Page) -> Unit) {
         val sv = ScrollView(this).apply { isVerticalScrollBarEnabled = false; isFillViewport = true }
-        val box = ui.col().apply { setPadding(ui.dp(20), ui.dp(16), ui.dp(20), ui.dp(28)) }
+        val box = ui.col().apply { setPadding(ui.dp(20), ui.dp(16), ui.dp(20), ui.dp(28)); clipToPadding = false }
         sv.addView(box)
         val p = Page(sv, box)
         pages += p
@@ -436,7 +436,7 @@ class MainActivity : Activity() {
     private fun field(hintText: String, password: Boolean = false) = EditText(this).apply {
         hint = hintText; setHintTextColor(ui.muted); setTextColor(ui.ink); textSize = 16f; setSingleLine()
         background = ui.bg(ui.card2, 18); setPadding(ui.dp(18), ui.dp(15), ui.dp(18), ui.dp(15))
-        if (password) inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        if (password) { val f = typeface; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; typeface = f }
     }
 
     // ---------- Radio ----------

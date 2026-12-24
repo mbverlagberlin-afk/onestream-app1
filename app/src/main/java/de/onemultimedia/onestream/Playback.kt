@@ -308,7 +308,7 @@ object Playback {
             when (mode) {
                 Mode.RADIO -> { status = "Verbindung unterbrochen. Ich versuche es weiter."; connecting = true; later(minOf(3000L * failures, 20000)) { sync() } }
                 Mode.STATION -> status = "${station?.name} ist gerade nicht erreichbar."
-                Mode.MUSIC -> status = "Dieser Titel lässt sich gerade nicht abspielen. Prüfe deine Internetverbindung."
+                Mode.MUSIC -> status = if (e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED || e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT) "Keine Internetverbindung" else "Titel gerade nicht abspielbar"
                 Mode.NONE -> {}
             }
             changed()

@@ -86,8 +86,12 @@ def tab(name):
 
 
 def scroll_to(text, exact=False):
+    last = None
     for _ in range(16):
         n = find(text, nodes(), exact)
+        if n and n["bounds"] == last and box(n)[3] < H * 0.88:  # ganz unten angekommen, weiter hoch geht es nicht
+            return n
+        last = n and n["bounds"]
         if n and box(n)[1] < H * 0.74 and box(n)[3] - box(n)[1] > 20:
             return n
         sh(f"input swipe {W // 2} {int(H * .65)} {W // 2} {int(H * .35)} 400")
@@ -103,7 +107,20 @@ def shot(name):
 def start(fresh=True):
     if fresh:
         sh(f"am force-stop {PKG}")
-    sh(f"am start -W -n {PKG}/.MainActivity")
+    a = time.time()
+    r = sh(f"timeout 40 am start -W -n {PKG}/.MainActivity")
+    if "Complete" not in r:
+        # Hänger beim Start: festhalten, wo der Hauptfaden steht. Liegt es an der App, ist der Test durchgefallen.
+        shot("start-haenger")
+        adb("root"); time.sleep(3); adb("wait-for-device")
+        sh(f"kill -3 $(pidof {PKG})"); time.sleep(3)
+        trace = sh("cat $(ls -t /data/anr/* | head -1)")
+        i = trace.find('"main"')
+        stack = trace[i:i + 1800] if i >= 0 else "kein Stapel lesbar"
+        note(f"Start nach {time.time() - a:.0f} s nicht fertig:", r[-200:], sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4"), stack)
+        assert "nativePollOnce" in stack, "App hängt beim Start"
+        sh(f"am force-stop {PKG}")
+        assert "Complete" in sh(f"timeout 40 am start -W -n {PKG}/.MainActivity"), "App startet auch beim zweiten Mal nicht"
     time.sleep(2)
 
 
@@ -181,6 +198,21 @@ def t_umstieg():
     start()
     wait("Klangblick")
     note("Update von 1.7.2 auf", version())
+
+
+def t_kaltstart():
+    """Mehrfach frisch installiert starten, damit ein seltener Hänger auffällt."""
+    ms = []
+    for _ in range(8):
+        sh(f"pm uninstall {PKG}")
+        install(REAL)
+        start()
+        wait("Klangblick")
+        sh(f"am force-stop {PKG}")
+        m = re.search(r"TotalTime: (\d+)", sh(f"timeout 40 am start -W -n {PKG}/.MainActivity"))
+        ms.append(int(m.group(1)) if m else -1)
+    note("Startzeiten in ms:", ms)
+    assert -1 not in ms, "ein Start wurde nicht fertig"
 
 
 def t_startseite():
@@ -328,7 +360,7 @@ def t_offline():
         start()
         wait("Alben", exact=True)
         touch(scroll_to("Letters from the Coast", True))
-        wait("Prüfe deine Internetverbindung", 60)
+        wait("Keine Internetverbindung", 60)
         shot("offline")
     finally:
         sh("svc wifi enable; svc data enable")
@@ -436,7 +468,7 @@ def main():
         sh(f"settings put global {s} 0")
     sh("settings put global stay_on_while_plugged_in 7; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -G 8M")
     fails = 0
-    for t in (t_umstieg, t_startseite, t_album, t_titel_ohne_album, t_hoerbuch, t_radio, t_sender, t_suche, t_offline, t_konto, t_update, t_kein_absturz):
+    for t in (t_umstieg, t_kaltstart, t_startseite, t_album, t_titel_ohne_album, t_hoerbuch, t_radio, t_sender, t_suche, t_offline, t_konto, t_update, t_kein_absturz):
         a = time.time()
         try:
             t()
