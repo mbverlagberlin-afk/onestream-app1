@@ -643,7 +643,7 @@ class MainActivity : Activity() {
 
     private fun closePlayer() {
         playerBox.visibility = View.GONE; playerBox.removeAllViews(); playerRefresh = null; playerTick = null
-        body.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        (body.parent as View).importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         updateBack()
     }
 
@@ -735,7 +735,7 @@ class MainActivity : Activity() {
         }
         playerRefresh?.invoke(); playerTick?.invoke(); setTick()
         playerBox.visibility = View.VISIBLE
-        body.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        (body.parent as View).importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         updateBack()
     }
 

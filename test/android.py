@@ -293,7 +293,7 @@ def t_radio():
     tap("Live hören")
     assert plays(60), f"Radio spielt nicht: {media()}"
     s, pos = media()
-    j = json.load(urllib.request.urlopen("https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now", timeout=30))
+    j = json.load(urllib.request.urlopen(f"https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now?t={time.time_ns()}", timeout=30))
     now = j["current"]["offset"]
     diff = abs(media()[1] / 1000 - now)
     note(f"Sender bei Sekunde {now:.0f}, App {diff:.1f} s daneben")
@@ -304,7 +304,7 @@ def t_radio():
     time.sleep(min(rest, 330) + 25)
     assert plays(60), f"Radio bleibt nach dem Titelwechsel stehen: {media()}"
     for _ in range(3):  # genau beim Wechsel darf es kurz auseinanderliegen
-        j = json.load(urllib.request.urlopen("https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now", timeout=30))
+        j = json.load(urllib.request.urlopen(f"https://oneberlinmedia.de/wp-json/oneberlin-app/v1/now?t={time.time_ns()}", timeout=30))
         diff = abs(media()[1] / 1000 - j["current"]["offset"])
         if diff < 15:
             break

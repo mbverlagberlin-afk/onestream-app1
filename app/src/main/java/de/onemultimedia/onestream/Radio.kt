@@ -40,9 +40,10 @@ object Radio {
     }
 
     fun fetchNow(): Now? {
+        // Der Zwischenspeicher der Website liefert sonst minutenlang einen alten Stand, mit eigener Kennung kommt immer der aktuelle
         for (path in listOf("oneberlin-app/v1/now", "oneradio/v1/now")) {
             try {
-                val j = JSONObject(Net.get(BASE + path))
+                val j = JSONObject(Net.get(BASE + path + "?t=" + System.currentTimeMillis()))
                 val cur = j.optJSONObject("current")
                 val arr = j.optJSONArray("next") ?: JSONArray()
                 val n = Now(j.optString("show"), item(cur), (0 until arr.length()).mapNotNull { item(arr.optJSONObject(it)) }, cur?.optDouble("offset", 0.0) ?: 0.0, cur?.optDouble("duration", 0.0) ?: 0.0)
