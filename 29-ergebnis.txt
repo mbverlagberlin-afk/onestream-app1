@@ -1,0 +1,27 @@
+     OneStream 1.7.2 Radio, Ton nach 15 s: False ['Radio', '● LIVE · OneBerlinRadio', 'OneBerlin Radio', 'Live', 'Live', 'Anzeige', 'OneBerlin Radio', 'Live']
+     ['12-25 23:18:54.522  5758  6252 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.playOne(RadioService.kt:179)', '12-25 23:18:54.522  5758  6252 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.loop(RadioService.kt:166)', '12-25 23:18:54.522  5758  6252 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.startRadio$lambda$3(RadioService.kt:120)', '12-25 23:18:54.522  5758  6252 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.$r8$lambda$WfURI7kvY_Va5pFMvOHT_jkzA4g(Unknown Source:0)', '12-25 23:18:54.522  5758  6252 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)', '12-25 23:18:54.522  5758  6252 W MediaPlayer: \tat java.lang.Thread.run(Thread.java:919)']
+     Update von 1.7.2 auf 2.1.0
+OK     umstieg (74 s)
+     Startzeiten in ms: [1389, 1486, 975, 34, 1377, 1092, 1108, 1262]
+OK     kaltstart (88 s)
+OK     startseite (21 s)
+OK     album (85 s)
+OK     titel_ohne_album (11 s)
+OK     hoerbuch (22 s)
+     Sender bei Sekunde 151, App 4.4 s daneben
+     nach dem Titelwechsel 3.8 s daneben, es läuft Kein Mensch denkt an Arbeit
+OK     radio (122 s)
+     Sender spielen: 10 von 10 | nicht: []
+OK     sender (87 s)
+OK     suche (13 s)
+OK     offline (51 s)
+OK     download (78 s)
+     Widgets auf dem Startbildschirm: 1
+     Widgets auf dem Startbildschirm: 2
+     Prozess vor dem Antippen: keiner
+     Prozess vor dem Weiterhören: keiner
+     Pause bei 14 s, danach bei 17 s
+OK     widgets (154 s)
+OK     konto (31 s)
+OK     update (38 s)
+OK     kein_absturz (1 s)

@@ -1,0 +1,27 @@
+     OneStream 1.7.2 Radio, Ton nach 15 s: False ['Radio', '● LIVE · OneBerlinRadio', 'OneBerlin Radio', 'Live', 'Live', 'Anzeige', 'OneBerlin Radio', 'Live']
+     ['12-25 23:38:37.993   836  4162 W RingtonePlayer: \tat android.media.MediaPlayer.setDataSource(MediaPlayer.java:1049)', '12-25 23:38:57.350   465  4726 E NuCachedSource2: source returned error -1010, 0 retries left', '12-25 23:39:01.705   465  4772 E NuCachedSource2: source returned error -1010, 0 retries left', '12-25 23:39:01.911  3800  3800 E MediaPlayerNative: internal/external state mismatch corrected', '12-25 23:39:06.004   465  4886 E NuCachedSource2: source returned error -1010, 0 retries left', '12-25 23:39:10.602   465  5125 E NuCachedSource2: source returned error -1010, 0 retries left']
+     Update von 1.7.2 auf 2.1.0
+OK     umstieg (67 s)
+     Startzeiten in ms: [2575, 2036, 1569, 1670, 1634, 1440, 1316, 1813]
+OK     kaltstart (111 s)
+OK     startseite (29 s)
+OK     album (103 s)
+OK     titel_ohne_album (13 s)
+OK     hoerbuch (31 s)
+     Sender bei Sekunde 35, App 3.3 s daneben
+     nach dem Titelwechsel 3.8 s daneben, es läuft Broken Rooftops
+OK     radio (296 s)
+     Sender spielen: 10 von 10 | nicht: []
+OK     sender (103 s)
+OK     suche (15 s)
+OK     offline (58 s)
+OK     download (98 s)
+     Widgets auf dem Startbildschirm: 1
+     Widgets auf dem Startbildschirm: 2
+     Prozess vor dem Antippen: keiner
+     Prozess vor dem Weiterhören: 13331
+     Pause bei 15 s, danach bei 18 s
+OK     widgets (174 s)
+OK     konto (43 s)
+OK     update (40 s)
+OK     kein_absturz (0 s)

@@ -1,0 +1,20 @@
+     OneStream 1.7.2 Radio, Ton nach 15 s: True ['Radio', '● LIVE · OneBerlinRadio', 'OneBerlin Radio', 'Live', 'Live', 'Anzeige', 'OneBerlin Radio', 'Live']
+     ['12-25 23:18:52.367   476  5115 E NuCachedSource2: source returned error -1010, 0 retries left', '12-25 23:18:56.339   476  5180 E NuCachedSource2: source returned error -1010, 0 retries left', '12-25 23:19:00.782   476  5245 E NuCachedSource2: source returned error -1010, 0 retries left', '12-25 23:19:05.110   476  5339 E NuCachedSource2: source returned error -1010, 0 retries left', '12-25 23:19:09.208   476  5439 E NuCachedSource2: source returned error -1010, 0 retries left']
+     Update von 1.7.2 auf 2.1.0
+OK     umstieg (77 s)
+     Startzeiten in ms: [1668, 1681, 1174, 1584, 1549, 1375, 1464, 1577]
+OK     kaltstart (130 s)
+OK     startseite (52 s)
+FEHLER album: „Nächster Titel“ nicht gefunden. Sichtbar: ['Zurück', 'Bailando Bajo Estrellas', 'LUNA DEL MAR', 'Album · 2026 · 8 Titel', 'Abspielen', 'Zufällig', 'Album herunterladen', '1', 'Amar Sin Miedo', 'Herunterladen', '2', 'Bailando Bajo Estrellas', 'Herunterladen', 'Amar Sin Miedo', 'LUNA DEL MAR', 'Weiterspielen', 'Wiedergabe beenden', 'Start', 'Suche', 'Radio', 'Konto']
+OK     titel_ohne_album (20 s)
+FEHLER hoerbuch: Hörbuch spielt nicht
+FEHLER radio: Radio spielt nicht: (0, 0)
+     Sender spielen: 10 von 10 | nicht: []
+OK     sender (146 s)
+OK     suche (25 s)
+OK     offline (69 s)
+FEHLER download: „Auf dem Handy gespeichert“ nicht gefunden. Sichtbar: ['Zurück', 'Bailando Bajo Estrellas', 'LUNA DEL MAR', 'Album · 2026 · 8 Titel', 'Abspielen', 'Zufällig', 'Album herunterladen', '1', 'Amar Sin Miedo', 'Herunterladen', '2', 'Bailando Bajo Estrellas', 'Herunterladen', '3', 'Corazón Libre', 'Herunterladen', 'Start', 'Suche', 'Radio', 'Konto']
+FEHLER widgets: „Player:“ nicht gefunden. Sichtbar: ['Konto', 'Alles in Klangblick ist kostenlos und ohne Werbung. Ein Konto brauchst du dafür nicht. Wenn du auf oneberlinmedia.de eins hast, kannst du dich hier anmelden.', 'E-Mail oder Benutzername', 'Passwort', 'Anmelden', 'Konto anlegen', 'Passwort neu', 'Widget hinzufügen', 'Nach Updates suchen', 'Datenschutz', 'Klangblick 2.1.0 · früher OneStream', 'Start', 'Suche', 'Radio', 'Konto']
+FEHLER konto: „Das hat nicht geklappt“ nicht gefunden. Sichtbar: ['Konto', 'Update 1.9.1 ist da', 'Jetzt aktualisieren', 'Alles in Klangblick ist kostenlos und ohne Werbung. Ein Konto brauchst du dafür nicht. Wenn du auf oneberlinmedia.de eins hast, kannst du dich hier anmelden.', 'frei', '••••', 'Anmelden', 'Start', 'Suche', 'Radio', 'Konto']
+OK     update (66 s)
+OK     kein_absturz (1 s)

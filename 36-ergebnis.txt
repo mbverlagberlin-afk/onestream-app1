@@ -1,0 +1,27 @@
+     OneStream 1.7.2 Radio, Ton nach 15 s: False ['Radio', '● LIVE · OneBerlinRadio', 'OneBerlin Radio', 'Live', 'Live', 'Anzeige', 'OneBerlin Radio', 'Live']
+     ['12-25 23:19:13.794  2338  3510 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.playOne(RadioService.kt:179)', '12-25 23:19:13.794  2338  3510 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.loop(RadioService.kt:166)', '12-25 23:19:13.794  2338  3510 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.startRadio$lambda$3(RadioService.kt:120)', '12-25 23:19:13.794  2338  3510 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.$r8$lambda$WfURI7kvY_Va5pFMvOHT_jkzA4g(Unknown Source:0)', '12-25 23:19:13.794  2338  3510 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)', '12-25 23:19:13.794  2338  3510 W MediaPlayer: \tat java.lang.Thread.run(Thread.java:1119)']
+     Update von 1.7.2 auf 2.1.0
+OK     umstieg (68 s)
+     Startzeiten in ms: [1849, 2047, 1341, 1094, 1307, 1455, 1366, 1095]
+OK     kaltstart (104 s)
+OK     startseite (29 s)
+OK     album (102 s)
+OK     titel_ohne_album (13 s)
+OK     hoerbuch (28 s)
+     Sender bei Sekunde 22, App 4.2 s daneben
+     nach dem Titelwechsel 3.6 s daneben, es läuft Goldene Nacht
+OK     radio (215 s)
+     Sender spielen: 10 von 10 | nicht: []
+OK     sender (103 s)
+OK     suche (17 s)
+OK     offline (57 s)
+OK     download (92 s)
+     Widgets auf dem Startbildschirm: 1
+     Widgets auf dem Startbildschirm: 2
+     Prozess vor dem Antippen: keiner
+     Prozess vor dem Weiterhören: keiner
+     Pause bei 14 s, danach bei 18 s
+OK     widgets (178 s)
+OK     konto (42 s)
+OK     update (39 s)
+OK     kein_absturz (1 s)
