@@ -449,7 +449,8 @@ def widget(entry):
     tap(entry)
     wait("Add")
     ns = nodes()
-    n = next((x for t in ("Add to home screen", "Add automatically", "Add") for x in [find(t, ns, True)] if x), None)
+    # Auf Android 10 heißt schon die Überschrift „Add to Home screen“, deshalb zuerst der andere Knopf
+    n = next((x for t in ("Add automatically", "Add to home screen", "Add") for x in [find(t, ns, True)] if x), None)
     assert n, [x["text"] for x in nodes() if x["text"]]
     shot("widget-frage")
     touch(n)
