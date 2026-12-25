@@ -34,6 +34,7 @@ jobs:
       - name: APK bauen
         run: |
           gradle :app:assembleRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=$(( ${{ github.run_number }} + 1000 ))
+          gradle -q :app:bundleRelease -Pplay # Fassung für Google Play
           mkdir -p dist testapk
           cp app/build/outputs/apk/release/app-release.apk dist/Klangblick.apk
       - name: Zwei Testversionen mit eigenem Server für Anmeldung und Update bauen

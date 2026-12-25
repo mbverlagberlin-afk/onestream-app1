@@ -4,3 +4,7 @@ local.properties
 __pycache__/
 /test/out/
 /dist/
+
+# Hochlade-Schlüssel für die Play Console
+play-key.properties
+play-upload.p12
