@@ -424,7 +424,9 @@ def t_download():
         assert plays(), "Heruntergeladenes spielt ohne Internet nicht"
         m = wait("Wiedergabe beenden")
         sh(f"input tap {W // 3} {(box(m)[1] + box(m)[3]) // 2}")
-        tap("Nächster Titel", exact=True)
+        sh("input keyevent 87")  # Taste „nächster Titel“, der laufende Fortschritt lässt sich nicht auslesen
+        time.sleep(4)
+        assert media()[1] < 15000, "Es kommt kein nächster Titel"
         assert plays(), "Der nächste heruntergeladene Titel spielt ohne Internet nicht"
         shot("downloads-player")
         back()
@@ -452,6 +454,11 @@ def widget(entry):
     shot("widget-frage")
     touch(n)
     time.sleep(3)
+    home()
+    time.sleep(4)
+    d = sh("dumpsys appwidget")
+    i = d.find("\nWidgets:")
+    note("Widgets auf dem Startbildschirm:", len(re.findall(r"provider=.*" + re.escape(PKG), d[i:d.find("\nHosts:")])))
 
 
 def t_widgets():
@@ -470,6 +477,7 @@ def t_widgets():
                 return n
             sh(f"input swipe {int(W * .9)} {H // 2} {int(W * .1)} {H // 2} 200")
             time.sleep(1.5)
+        shot("widget-fehlt")
         raise AssertionError(f"„{text}“ nicht auf dem Startbildschirm: {[x['text'] or x['content-desc'] for x in nodes()]}")
 
     on_home("Radio abspielen")
@@ -610,6 +618,8 @@ def main():
     sh("settings put global stay_on_while_plugged_in 7; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -G 8M")
     fails = 0
     for t in (t_umstieg, t_kaltstart, t_startseite, t_album, t_titel_ohne_album, t_hoerbuch, t_radio, t_sender, t_suche, t_offline, t_download, t_widgets, t_konto, t_update, t_kein_absturz):
+        if os.environ.get("NUR") and t.__name__[2:] not in os.environ["NUR"].split(","):
+            continue
         a = time.time()
         try:
             t()

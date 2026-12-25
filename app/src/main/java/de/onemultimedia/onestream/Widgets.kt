@@ -12,12 +12,14 @@ import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Shader
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 
 /** Widgets für den Startbildschirm: der Player und ein Knopf für OneBerlinRadio. */
 abstract class BaseWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) = Widgets.update(ctx, true)
+    override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, size: Bundle) = Widgets.update(ctx, true)
 
     override fun onReceive(ctx: Context, i: Intent) {
         when (i.action) {
@@ -65,22 +67,27 @@ object Widgets {
         if (radios.isNotEmpty()) m.updateAppWidget(radios, radio(ctx))
         if (players.isEmpty()) return
         val own = station?.takeIf { cover.isEmpty() || Playback.mode == Playback.Mode.STATION }
-        m.updateAppWidget(players, player(ctx, title, sub, null, own))
+        fun draw(pic: Bitmap?, logo: StationLogos.Logo?) = players.forEach { id ->
+            val width = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            m.updateAppWidget(id, player(ctx, title, sub, pic, logo, width in 1..289))
+        }
+        draw(null, own)
         if (own == null) {
             Img.init(ctx)
             // Das Bild kommt später dazu, wenn dann noch dasselbe läuft
-            Img.bitmap(cover, 240) { b -> if (b != null && shown == key) m.updateAppWidget(players, player(ctx, title, sub, round(b), null)) }
+            Img.bitmap(cover, 240) { b -> if (b != null && shown == key) draw(round(b), null) }
         }
     }
 
-    private fun player(ctx: Context, title: String, sub: String, pic: Bitmap?, logo: StationLogos.Logo?) = RemoteViews(ctx.packageName, R.layout.widget_player).apply {
+    private fun player(ctx: Context, title: String, sub: String, pic: Bitmap?, logo: StationLogos.Logo?, narrow: Boolean) = RemoteViews(ctx.packageName, R.layout.widget_player).apply {
         setTextViewText(R.id.title, title); setTextViewText(R.id.sub, sub)
         if (pic != null) setImageViewBitmap(R.id.cover, pic) else setImageViewResource(R.id.cover, logo?.res ?: R.drawable.ic_notify)
         setInt(R.id.cover, "setBackgroundResource", if (logo == null) R.drawable.w_brand_small else if (logo.dark) R.drawable.w_black else R.drawable.w_white)
         val pad = if (pic != null) 0 else (6 * ctx.resources.displayMetrics.density).toInt()
         setViewPadding(R.id.cover, pad, pad, pad, pad)
         val music = if (Playback.mode == Playback.Mode.MUSIC) View.VISIBLE else View.GONE
-        setViewVisibility(R.id.prev, music); setViewVisibility(R.id.next, music)
+        setViewVisibility(R.id.prev, if (narrow) View.GONE else music) // im schmalen Widget braucht der Titel den Platz
+        setViewVisibility(R.id.next, music)
         setImageViewResource(R.id.play, if (Playback.playing) R.drawable.i_pause else R.drawable.i_play_arrow)
         setContentDescription(R.id.play, if (Playback.playing) "Pause" else "Abspielen")
         setOnClickPendingIntent(R.id.play, click(ctx, TOGGLE)); setOnClickPendingIntent(R.id.prev, click(ctx, PREV)); setOnClickPendingIntent(R.id.next, click(ctx, NEXT))
