@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der OneStream-App das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.8.6
+ * Version: 1.8.7
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -493,7 +493,6 @@ add_shortcode( 'oneberlin_player', function () {
 		'nonce'   => wp_create_nonce( 'wp_rest' ),
 		'plan'    => $plan,
 		'login'   => wp_login_url( home_url( '/stream/' ) ),
-		'premium' => home_url( '/premium/' ),
 		'home'    => home_url( '/' ),
 		'logo'    => 'https://oneberlinmedia.de/wp-content/uploads/2026/12/OneBerlin-Radio-Bildmarke-sauber.png',
 	);
@@ -590,7 +589,7 @@ add_shortcode( 'oneberlin_player', function () {
 <script id="obp-js">
 (function(){
 var root=document.getElementById('obp');if(!root)return;
-var C=JSON.parse(root.getAttribute('data-cfg')),premium=C.plan==='premium';
+var C=JSON.parse(root.getAttribute('data-cfg'));
 var $=function(i){return document.getElementById(i)};
 var main=$('obp-main'),nav=$('obp-nav'),bar=$('obp-bar'),voteBox=$('obp-vote');
 var voteEl=voteBox.firstElementChild;var audio=new Audio();audio.preload='none';
@@ -610,15 +609,14 @@ function card(a,i,k,logo){return '<div class="card'+(logo?' logo':'')+'" data-k=
 function sec(t,h){return h?'<h2>'+esc(t)+'</h2>'+h:''}
 function radioMeta(){return {}}
 function radioFeat(){var m=radioMeta();return '<div class="feat" data-k="radio">'+img(C.logo)+'<div><b>OneBerlin Radio</b><br><span style="color:#b3b3b3;font-size:13px">● Live</span></div><span class="play pbtn">'+(S.mode==='radio'&&!audio.paused?'■':'▶')+'</span></div>'}
-function ads(){return premium?'':'<p class="note" style="margin-top:22px">Werbung: Kostenlos hören mit Werbung dazwischen. <a href="'+C.premium+'" style="color:#D4AF37;font-weight:700">Mit Premium werbefrei</a>.</p>'}
 function home(){
  var f=S.chip,on=function(x){return f==='Alle'||f===x},h='';
- h+='<div class="top">'+['Alle','Alben','Radio','Hörbücher','Podcasts'].map(function(c){return '<button class="chip'+(c===f?' on':'')+'" data-chip="'+c+'">'+c+'</button>'}).join('')+'<span class="who">'+(C.plan==='guest'?'<a href="'+C.login+'">Anmelden</a>':(premium?'Premium · werbefrei':'Angemeldet'))+'</span></div>';
+ h+='<div class="top">'+['Alle','Alben','Radio','Hörbücher','Podcasts'].map(function(c){return '<button class="chip'+(c===f?' on':'')+'" data-chip="'+c+'">'+c+'</button>'}).join('')+'<span class="who">'+(C.plan==='guest'?'<a href="'+C.login+'">Anmelden</a>':'Angemeldet')+'</span></div>';
  if(on('Radio'))h+=radioFeat()+(f==='Radio'?stationGrid():'');
  if(on('Alben'))h+=sec('Alben',S.albums.length?'<div class="row">'+S.albums.map(function(a,i){return card(a,i,'album')}).join('')+'</div>':(f==='Alben'?'<p class="note">Alben werden geladen …</p>':''));
  if(on('Hörbücher'))h+=sec('Hörbücher',S.books.length?'<div class="row">'+S.books.map(function(b,i){return card(b,i,'book')}).join('')+'</div>':(f==='Hörbücher'?'<p class="note">Hörbücher werden geladen …</p>':''));
  if(f==='Podcasts')h+='<h2>Podcasts</h2><p class="note">Hier erscheinen bald Podcasts.</p>';
- return h+ads();
+ return h;
 }
 function search(){
  var q=S.q.toLowerCase(),h='<div class="top"><input class="q" id="obp-q" placeholder="Was möchtest du hören?" value="'+esc(S.q)+'"></div>';
@@ -638,17 +636,17 @@ function stationGrid(){
 }
 function radioView(){
  var h='<div class="top"><span class="chip on">Radio live</span></div>'+radioFeat()+stationGrid();
-  return h+ads();
+  return h;
 }
 function detail(){
  var d=S.detail;if(!d)return home();
  var isB=d.kind==='book',x=d.item,list=isB?x.chapters.map(function(c,i){return{title:c.title,artist:x.artist,url:c.src,cover:x.cover,no:i+1}}):x.tracks;
  var h='<div class="top"><button class="chip" data-k="back">← Zurück</button></div><div class="hd">'+img(x.cover)+'<div><p>'+(isB?'Hörbuch':'Album')+'</p><h1>'+esc(x.name||x.title)+'</h1><p>'+esc(x.artist||'')+' · '+list.length+' '+(isB?'Kapitel':'Titel')+'</p></div></div>';
  var locked=isB&&list.every(function(c){return !c.url});
- if(locked)h+='<p class="note" style="margin-top:18px">Hörbücher gibt es mit Premium.</p>'+(C.plan==='guest'?'<a class="btn" href="'+C.login+'">Anmelden</a>':'')+'<a class="btn v" href="'+C.premium+'">Premium ansehen</a>';
+ if(locked)h+='<p class="note" style="margin-top:18px">Dieses Hörbuch ist gerade nicht verfügbar.</p>';
  if(x.text)h+='<p class="note" style="margin-top:14px">'+esc(x.text)+'</p>';
  h+='<div style="margin-top:18px">'+list.map(function(t,i){return '<div class="trk'+(S.cur&&S.cur.url&&S.cur.url===t.url?' on':'')+'" data-k="play" data-i="'+i+'"><em>'+(i+1)+'</em><div><b>'+esc(t.title)+'</b></div><span></span></div>'}).join('')+'</div>';
- d.list=list;return h+ads();
+ d.list=list;return h;
 }
 function vote(){return '<div class="top"><span class="chip on">Du bestimmst mit</span></div><div id="obp-votehost"></div>'}
 function render(){
@@ -659,12 +657,12 @@ function render(){
 }
 function navR(){
  var it=[['home','⌂','Start'],['search','⌕','Suche'],['radio','◉','Radio live'],['vote','✚','Mitbestimmen']];
- nav.innerHTML='<a class="brand" href="'+C.home+'"><img src="'+C.logo+'" alt="">OneStream</a>'+it.map(function(i){return '<button data-v="'+i[0]+'" class="'+(S.view===i[0]?'on':'')+'">'+i[1]+'  '+i[2]+'</button>'}).join('')+'<a class="pl" href="'+C.premium+'" style="color:#9D93FF">★  Premium</a>';
+ nav.innerHTML='<a class="brand" href="'+C.home+'"><img src="'+C.logo+'" alt="">OneStream</a>'+it.map(function(i){return '<button data-v="'+i[0]+'" class="'+(S.view===i[0]?'on':'')+'">'+i[1]+'  '+i[2]+'</button>'}).join('');
 }
 function barR(){
  var c=S.cur||{},isR=S.mode==='radio'||S.mode==='st',m=radioMeta();
  var title=S.mode==='radio'?'OneBerlin Radio':(c.title||'Nichts ausgewählt'),sub=isR?'Live':(c.artist||''),cov=S.mode==='radio'?C.logo:(c.cover||C.logo);
- bar.innerHTML='<div class="bm">'+img(cov)+'<div style="min-width:0"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></div></div><div class="bc"><div class="ctl">'+(isR?'':'<button data-k="prev">⏮</button>')+'<button class="pp" data-k="pp">'+(audio.paused?'▶':'❚❚')+'</button>'+(isR?'':'<button data-k="next">⏭</button>')+'</div>'+(isR?'':'<div class="pr"><span id="obp-t">0:00</span><input id="obp-s" type="range" min="0" max="1000" value="0"><span id="obp-d">0:00</span></div>')+'</div><div class="ad">'+(premium?'werbefrei':'')+'</div>';
+ bar.innerHTML='<div class="bm">'+img(cov)+'<div style="min-width:0"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></div></div><div class="bc"><div class="ctl">'+(isR?'':'<button data-k="prev">⏮</button>')+'<button class="pp" data-k="pp">'+(audio.paused?'▶':'❚❚')+'</button>'+(isR?'':'<button data-k="next">⏭</button>')+'</div>'+(isR?'':'<div class="pr"><span id="obp-t">0:00</span><input id="obp-s" type="range" min="0" max="1000" value="0"><span id="obp-d">0:00</span></div>')+'</div><div class="ad"></div>';
 }
 function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 audio.addEventListener('timeupdate',function(){var s=$('obp-s');if(!s||!audio.duration)return;s.value=Math.round(audio.currentTime/audio.duration*1000);$('obp-t').textContent=fmt(audio.currentTime);$('obp-d').textContent=fmt(audio.duration)});
