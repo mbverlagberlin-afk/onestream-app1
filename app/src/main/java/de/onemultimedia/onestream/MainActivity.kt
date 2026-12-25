@@ -3,6 +3,8 @@ package de.onemultimedia.onestream
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -66,7 +68,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        Img.init(this)
+        Img.init(this); Downloads.init(this)
         ui = Ui(this)
         val root = FrameLayout(this).apply { setBackgroundColor(ui.page) }
         val col = ui.col()
@@ -91,9 +93,12 @@ class MainActivity : Activity() {
         }
         setContentView(root)
         Playback.onChange = { refreshPlayer() }
+        Downloads.onChange = { pages.lastOrNull()?.refresh?.forEach { it() }; playerRefresh?.invoke() }
+        Downloads.onError = { toast(it) }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         Library.loadCached(this)
+        Widgets.update(this, true)
         select(0)
         refreshPlayer()
         loadAll()
@@ -105,12 +110,13 @@ class MainActivity : Activity() {
         super.onResume()
         // Zurück aus den Einstellungen: ist die Installation jetzt erlaubt, geht das Update von allein weiter
         if (askedPermission) { askedPermission = false; if (Updater.allowed(this)) startUpdate() }
+        Downloads.resume(false)
         if (Session.loggedIn(this)) background({ Session.refresh(this) }) { if (tab == 3 && pages.size == 1) select(3) }
         if (Playback.mode != Playback.Mode.RADIO) background({ Radio.fetchNow() }) { refreshPlayer() }
     }
 
     override fun onDestroy() {
-        Playback.onChange = null
+        Playback.onChange = null; Downloads.onChange = null; Downloads.onError = null
         main.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -129,6 +135,7 @@ class MainActivity : Activity() {
             val sl = try { Radio.schedule() } catch (_: Exception) { null }
             Triple(m, st, sl)
         }) { (m, st, sl) ->
+            Downloads.resume(m == null)
             message = m; st?.let { stations = it }; sl?.let { slots = it }
             if (pages.size == 1 && tab in intArrayOf(0, 2)) select(tab, keep = true)
         }
@@ -229,10 +236,11 @@ class MainActivity : Activity() {
         b.addView(head)
         updateCard()?.let { b.addView(it, ui.lp(-1, -2, top = 16)) }
 
-        val kinds = listOfNotNull("Alles", "Musik", "Hörbücher".takeIf { Library.books.isNotEmpty() }, "Podcasts".takeIf { Library.podcasts.isNotEmpty() })
+        val kinds = listOfNotNull("Alles", "Musik", "Hörbücher".takeIf { Library.books.isNotEmpty() }, "Podcasts".takeIf { Library.podcasts.isNotEmpty() }, "Downloads")
         if (filter !in kinds) filter = "Alles"
         b.addView(ui.strip(kinds.map { k -> ui.chip(k, k == filter) { filter = k; select(0) } }, 8).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = ui.dp(18) })
 
+        if (filter == "Downloads") { downloads(p); return }
         val all = filter == "Alles"
         if (all) b.addView(liveCard(p), ui.lp(-1, -2, top = 18))
         if (!Library.loaded) {
@@ -259,6 +267,61 @@ class MainActivity : Activity() {
         if ((all || filter == "Podcasts") && Library.podcasts.isNotEmpty()) {
             b.addView(ui.heading("Podcasts"))
             trackList(p, b, Library.podcasts, Library.podcasts.size)
+        }
+    }
+
+    // ---------- Downloads ----------
+
+    private fun downloads(p: Page) {
+        val b = p.box
+        val list = Downloads.tracks()
+        if (list.isEmpty()) {
+            b.addView(ui.heading("Hören ohne Internet"))
+            b.addView(ui.para("Tippe bei einem Titel oder Album auf den Pfeil nach unten. Danach findest du die Musik hier und kannst sie auch unterwegs ohne Netz hören."))
+        } else {
+            b.addView(ui.heading("Auf diesem Handy"))
+            b.addView(ui.text("${list.size} Titel · ${"%.0f".format(Downloads.bytes() / 1e6)} MB", 14f, ui.muted), ui.lp(-1, -2, bottom = 12))
+            b.addView(ui.button("Alle abspielen") { play(list, 0) }, ui.lp(-1, -2, bottom = 12))
+            trackList(p, b, list, list.size)
+            b.addView(ui.button("Alle Downloads löschen", false) { askRemove("Alle ${list.size} Downloads löschen?", list) }, ui.lp(-1, -2, top = 16))
+        }
+        // Kommt ein fertiger Titel dazu oder fällt einer weg, wird die Liste neu aufgebaut
+        p.refresh += { if (Downloads.tracks().size != list.size) main.post { if (pages.lastOrNull() === p) select(0, keep = true) } }
+    }
+
+    private fun askRemove(question: String, list: List<Track>) {
+        AlertDialog.Builder(this).setTitle(question).setMessage("Mit Internet kannst du die Musik weiter hören und jederzeit neu herunterladen.")
+            .setPositiveButton("Löschen") { _, _ -> Downloads.remove(list) }.setNegativeButton("Abbrechen", null).show()
+    }
+
+    /** Antippen: laden, abbrechen oder nach Rückfrage löschen. */
+    private fun downloadTap(t: Track) {
+        when {
+            Downloads.has(t) -> askRemove("„${t.title}“ vom Handy löschen?", listOf(t))
+            Downloads.progress(t) != null -> Downloads.remove(listOf(t))
+            else -> Downloads.add(listOf(t))
+        }
+    }
+
+    /** Pfeil zum Herunterladen, während des Ladens die Prozentzahl, danach ein Haken. */
+    private fun downloadButton(track: () -> Track?): Pair<View, () -> Unit> {
+        val icon = ui.symbol(R.drawable.i_download, ui.muted).apply { setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12)) }
+        val pct = ui.text("", 12f, ui.accent, true).apply { gravity = Gravity.CENTER }
+        for (v in listOf(icon, pct)) v.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        val box = ui.asButton(FrameLayout(this), null) { track()?.let(::downloadTap) }.apply {
+            background = ui.ripple(ui.bg(Color.TRANSPARENT, 24), 24)
+            addView(icon, FrameLayout.LayoutParams(-1, -1)); addView(pct, FrameLayout.LayoutParams(-1, -1))
+        }
+        return box to {
+            val t = track()
+            val now = t?.let(Downloads::progress)
+            val has = t != null && Downloads.has(t)
+            icon.visibility = if (now == null) View.VISIBLE else View.GONE
+            pct.visibility = if (now == null) View.GONE else View.VISIBLE
+            pct.text = "$now %"
+            icon.setImageResource(if (has) R.drawable.i_download_done else R.drawable.i_download)
+            icon.imageTintList = ColorStateList.valueOf(if (has) ui.accent else ui.muted)
+            box.contentDescription = when { has -> "Heruntergeladen"; now != null -> "Download abbrechen"; else -> "Herunterladen" }
         }
     }
 
@@ -334,10 +397,13 @@ class MainActivity : Activity() {
             val name = ui.text(t.title, 16f, ui.ink, true, 1)
             c.addView(name)
             sub(t).takeIf { it.isNotEmpty() }?.let { c.addView(ui.text(it, 13f, ui.muted, false, 1), ui.lp(-1, -2, top = 2)) }
-            r.addView(c, ui.lp(0, -2, 1f, end = 8))
+            r.addView(c, ui.lp(0, -2, 1f, end = 4))
             val icon = ui.symbol(R.drawable.i_play_arrow, ui.muted)
+            val (load, loadRefresh) = downloadButton { t }
+            r.addView(load, ui.lp(48, 48))
             r.addView(icon, ui.lp(26, 26, end = 6))
             b.addView(r, ui.lp(-1, -2))
+            p.refresh += loadRefresh
             p.refresh += {
                 val on = Playback.track?.id == t.id
                 name.setTextColor(if (on) ui.accent else ui.ink)
@@ -369,6 +435,23 @@ class MainActivity : Activity() {
         r.addView(ui.button("Abspielen") { play(a.tracks, 0) }, ui.lp(0, -2, 1f))
         if (a.kind != "Hörbuch" && a.tracks.size > 1) r.addView(ui.button("Zufällig", false) { play(a.tracks, a.tracks.indices.random(), true) }, ui.lp(0, -2, 1f, start = 12))
         b.addView(r, ui.lp(-1, -2, top = 20, bottom = 12))
+        val load = ui.button("", false) {
+            val open = a.tracks.filter { !Downloads.has(it) }
+            when {
+                open.isEmpty() -> askRemove("„${a.name}“ vom Handy löschen?", a.tracks)
+                open.any { Downloads.progress(it) != null } -> Downloads.remove(open)
+                else -> Downloads.add(open)
+            }
+        }
+        b.addView(load, ui.lp(-1, -2, bottom = 12))
+        p.refresh += {
+            val ready = a.tracks.count { Downloads.has(it) }
+            load.text = when {
+                ready == a.tracks.size -> "Auf dem Handy gespeichert"
+                a.tracks.any { Downloads.progress(it) != null } -> "$ready von ${a.tracks.size} geladen · Abbrechen"
+                else -> "${a.kind} herunterladen"
+            }
+        }
         if (a.text.isNotEmpty()) b.addView(ui.para(a.text))
         trackList(p, b, a.tracks, a.tracks.size, numbers = true) { t -> t.artist.takeIf { it != a.artist } ?: "" }
     }
@@ -525,11 +608,24 @@ class MainActivity : Activity() {
             r.addView(ui.symbol(icon, ui.accent), ui.lp(24, 24, end = 16)); r.addView(ui.text(t, 16f), ui.lp(0, -2, 1f)); r.addView(ui.symbol(R.drawable.i_chevron_right, ui.muted), ui.lp(22, 22))
             list.addView(r)
         }
+        entry(R.drawable.i_widgets, "Widget hinzufügen") { addWidget() }
         entry(R.drawable.i_system_update, "Nach Updates suchen") { checkUpdate(true) }
         entry(R.drawable.i_person, "Datenschutz") { web("https://oneberlinmedia.de/datenschutz/") }
         if (Session.loggedIn(this)) entry(R.drawable.i_logout, "Abmelden") { Session.logout(this); select(3) }
         b.addView(list, ui.lp(-1, -2, top = 24))
         b.addView(ui.text("Klangblick ${BuildConfig.VERSION_NAME} · früher OneStream", 13f, ui.muted).apply { gravity = Gravity.CENTER }, ui.lp(-1, -2, top = 18))
+    }
+
+    /** Android fragt selbst nach und legt das Widget dann auf den Startbildschirm. */
+    private fun addWidget() {
+        val m = AppWidgetManager.getInstance(this)
+        if (m == null || !m.isRequestPinAppWidgetSupported) {
+            AlertDialog.Builder(this).setTitle("Widget hinzufügen").setMessage("Halte auf dem Startbildschirm eine freie Stelle gedrückt, tippe auf „Widgets“ und such dort nach Klangblick.").setPositiveButton("Verstanden", null).show()
+            return
+        }
+        AlertDialog.Builder(this).setTitle("Welches Widget?").setItems(arrayOf("Player: Titel mit Tasten", "Radio: ein Tipp, und es läuft")) { _, i ->
+            m.requestPinAppWidget(ComponentName(this, if (i == 0) PlayerWidget::class.java else RadioWidget::class.java), null, null)
+        }.setNegativeButton("Abbrechen", null).show()
     }
 
     // ---------- Update ----------
@@ -663,7 +759,9 @@ class MainActivity : Activity() {
         val top = ui.row()
         top.addView(ui.iconButton(R.drawable.i_expand_more, "Player schließen", pad = 8) { closePlayer() }, ui.lp(48, 48))
         val from = ui.text("", 14f, ui.ink, true, 1).apply { gravity = Gravity.CENTER }
-        top.addView(from, ui.lp(0, -2, 1f)); top.addView(View(this), ui.lp(48, 48))
+        top.addView(from, ui.lp(0, -2, 1f))
+        val (load, loadRefresh) = downloadButton { Playback.track }
+        top.addView(load, ui.lp(48, 48))
         c.addView(top, ui.lp(-1, -2))
         val conf = resources.configuration
         val side = minOf(conf.screenWidthDp - 72, conf.screenHeightDp - 440, 360).coerceAtLeast(140)
@@ -716,6 +814,7 @@ class MainActivity : Activity() {
             from.text = when (Playback.mode) { Playback.Mode.MUSIC -> Playback.track?.album?.ifEmpty { null } ?: "Einzelne Titel"; Playback.Mode.RADIO -> Radio.NAME; else -> "Berliner Radiosender" }
             name.text = Playback.title; sub.text = Playback.subtitle
             status.text = Playback.status; status.visibility = if (Playback.status.isEmpty()) View.GONE else View.VISIBLE
+            load.visibility = if (music) View.VISIBLE else View.INVISIBLE; loadRefresh()
             pill.visibility = if (music) View.GONE else View.VISIBLE
             for (v in listOf(bar, times, shuffle, prev, next, repeat)) v.visibility = if (music) View.VISIBLE else View.GONE
             play.setImageResource(if (Playback.playing) R.drawable.i_pause else R.drawable.i_play_arrow)

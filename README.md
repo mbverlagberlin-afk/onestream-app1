@@ -6,6 +6,7 @@ Bis Version 1.7.2 hieß die App OneStream.
 ## Aufbau
 - `Playback.kt`: ein Abspieler (Media3 ExoPlayer) für Titel, Live-Radio und andere Sender, `PlayerService.kt` hält ihn im Hintergrund am Leben
 - `Model.kt`: Katalog von `/wp-json/onestream/v1/catalog`, Anmeldung über das Plugin in `plugin/`
+- `Downloads.kt`: Titel zum Hören ohne Internet, `Widgets.kt`: Player- und Radio-Widget
 - `Radio.kt`: laufendes Programm, Senderliste, Sendungen
 - Paketname `de.onemultimedia.onestream` und `release.keystore` müssen bleiben, sonst bekommen installierte Apps keine Updates mehr.
 

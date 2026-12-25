@@ -395,6 +395,125 @@ def t_offline():
     assert plays(60), "Nach der Rückkehr des Netzes spielt nichts"
 
 
+def home():
+    sh("input keyevent KEYCODE_HOME")
+    time.sleep(2)
+
+
+def t_download():
+    start()
+    wait("Alben", exact=True)
+    time.sleep(5)
+    touch(scroll_to("Bailando Bajo Estrellas", True))
+    tap("Album herunterladen", exact=True)
+    time.sleep(1)
+    shot("download-laeuft")
+    wait("Auf dem Handy gespeichert", 180, True)
+    shot("download-fertig")
+    sh("svc wifi disable; svc data disable")
+    time.sleep(4)
+    try:
+        start()
+        ns = nodes()
+        y = (box(find("Musik", ns, True))[1] + box(find("Musik", ns, True))[3]) // 2
+        sh(f"input swipe {int(W * .9)} {y} {int(W * .1)} {y} 300")
+        tap("Downloads", exact=True)
+        wait("8 Titel")
+        shot("downloads-offline")
+        tap("Alle abspielen", exact=True)
+        assert plays(), "Heruntergeladenes spielt ohne Internet nicht"
+        m = wait("Wiedergabe beenden")
+        sh(f"input tap {W // 3} {(box(m)[1] + box(m)[3]) // 2}")
+        tap("Nächster Titel", exact=True)
+        assert plays(), "Der nächste heruntergeladene Titel spielt ohne Internet nicht"
+        shot("downloads-player")
+        back()
+    finally:
+        sh("svc wifi enable; svc data enable")
+        time.sleep(12)
+    # Der laufende Titel wird gelöscht und muss aus dem Netz weiterspielen
+    touch(scroll_to("Alle Downloads löschen", True))
+    tap("Löschen", exact=True)
+    wait("Hören ohne Internet")
+    time.sleep(3)
+    assert plays(60), "Nach dem Löschen spielt der Titel nicht weiter"
+    tap("Wiedergabe beenden")
+
+
+def widget(entry):
+    start()
+    tab("Konto")
+    touch(scroll_to("Widget hinzufügen", True))
+    tap(entry)
+    wait("Add")
+    ns = nodes()
+    n = next((x for t in ("Add to home screen", "Add automatically", "Add") for x in [find(t, ns, True)] if x), None)
+    assert n, [x["text"] for x in nodes() if x["text"]]
+    shot("widget-frage")
+    touch(n)
+    time.sleep(3)
+
+
+def t_widgets():
+    """Echte Widgets auf dem Startbildschirm, bedient bei beendeter App."""
+    widget("Player:")
+    widget("Radio:")
+    home()
+    sh(f"am kill {PKG}")
+    time.sleep(2)
+    note("Prozess vor dem Antippen:", sh(f"pidof {PKG}").strip() or "keiner")
+
+    def on_home(text):
+        for _ in range(4):
+            n = find(text, nodes(), True)
+            if n:
+                return n
+            sh(f"input swipe {int(W * .9)} {H // 2} {int(W * .1)} {H // 2} 200")
+            time.sleep(1.5)
+        raise AssertionError(f"„{text}“ nicht auf dem Startbildschirm: {[x['text'] or x['content-desc'] for x in nodes()]}")
+
+    on_home("Radio abspielen")
+    shot("widget-home")
+    touch(on_home("Radio abspielen"))
+    assert plays(60), f"Radio-Widget startet nicht: {media()}"
+    time.sleep(20)
+    assert sounding(), "Radio aus dem Widget bricht im Hintergrund ab"
+    assert "isForeground=true" in sh(f"dumpsys activity services {PKG}"), "Dienst läuft nicht im Vordergrund"
+    shot("widget-radio")
+    touch(on_home("Radio anhalten"))
+    time.sleep(3)
+    assert not sounding(), "Radio-Widget hält nicht an"
+    # Musik in der App anhören, beenden lassen, im Widget weiterhören
+    start(False)
+    tab("Start")
+    wait("Alben", exact=True)
+    time.sleep(3)
+    touch(scroll_to("Bailando Bajo Estrellas", True))
+    tap("Abspielen", exact=True)
+    assert plays(), "Album spielt nicht"
+    time.sleep(10)
+    home()
+    shot("widget-musik")
+    touch(on_home("Nächster Titel"))
+    time.sleep(4)
+    assert media()[1] < 15000 and sounding(), f"Nächster Titel im Widget geht nicht: {media()}"
+    time.sleep(8)
+    touch(on_home("Pause"))
+    time.sleep(2)
+    assert not sounding(), "Pause im Widget geht nicht"
+    pos = media()[1]
+    sh(f"am stopservice -n {PKG}/.PlayerService")
+    sh(f"am kill {PKG}")
+    time.sleep(3)
+    note("Prozess vor dem Weiterhören:", sh(f"pidof {PKG}").strip() or "keiner")
+    touch(on_home("Abspielen"))
+    assert plays(60), "Weiterhören im Widget geht nicht"
+    note(f"Pause bei {pos / 1000:.0f} s, danach bei {media()[1] / 1000:.0f} s")
+    assert media()[1] >= pos, "Widget macht nicht an der Stelle weiter"
+    shot("widget-weiter")
+    touch(on_home("Pause"))
+
+
 class Server(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
@@ -490,7 +609,7 @@ def main():
         sh(f"settings put global {s} 0")
     sh("settings put global stay_on_while_plugged_in 7; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -G 8M")
     fails = 0
-    for t in (t_umstieg, t_kaltstart, t_startseite, t_album, t_titel_ohne_album, t_hoerbuch, t_radio, t_sender, t_suche, t_offline, t_konto, t_update, t_kein_absturz):
+    for t in (t_umstieg, t_kaltstart, t_startseite, t_album, t_titel_ohne_album, t_hoerbuch, t_radio, t_sender, t_suche, t_offline, t_download, t_widgets, t_konto, t_update, t_kein_absturz):
         a = time.time()
         try:
             t()

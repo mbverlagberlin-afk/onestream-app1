@@ -51,7 +51,7 @@ jobs:
   testen:
     needs: bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:

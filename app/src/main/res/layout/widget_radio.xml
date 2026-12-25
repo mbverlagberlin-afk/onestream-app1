@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/box"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_brand"
+    android:gravity="center" android:orientation="vertical" android:padding="8dp">
+    <ImageButton android:id="@+id/play" android:layout_width="52dp" android:layout_height="52dp" android:background="@drawable/w_round"
+        android:contentDescription="Radio abspielen" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/i_play_arrow" android:tint="@color/page" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+        android:gravity="center" android:maxLines="1" android:text="OneBerlinRadio" android:textColor="@color/ink" android:textSize="14sp" android:textStyle="bold" />
+    <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+        android:gravity="center" android:maxLines="1" android:text="Live hören" android:textColor="@color/ink" android:textSize="12sp" />
+</LinearLayout>

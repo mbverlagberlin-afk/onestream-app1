@@ -41,5 +41,27 @@
         <receiver
             android:name=".InstallResultReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".PlayerWidget"
+            android:exported="false"
+            android:label="@string/widget_player_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_player" />
+        </receiver>
+        <receiver
+            android:name=".RadioWidget"
+            android:exported="false"
+            android:label="@string/widget_radio_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_radio" />
+        </receiver>
     </application>
 </manifest>

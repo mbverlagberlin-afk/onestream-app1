@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Klangblick</string>
+    <string name="widget_player_name">Klangblick Player</string>
+    <string name="widget_player_text">Zeigt, was läuft, mit Tasten für Pause und nächsten Titel</string>
+    <string name="widget_radio_name">Klangblick Radio</string>
+    <string name="widget_radio_text">OneBerlinRadio mit einem Tipp starten</string>
 </resources>

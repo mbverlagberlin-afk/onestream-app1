@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/box"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_card"
+    android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="8dp">
+    <ImageView android:id="@+id/cover" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginEnd="12dp"
+        android:background="@drawable/w_brand_small" android:padding="6dp" android:src="@drawable/ic_notify" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+            android:fontFamily="sans-serif-medium" android:maxLines="1" android:text="OneBerlinRadio" android:textColor="@color/ink" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end"
+            android:maxLines="1" android:text="Live hören" android:textColor="@color/muted" android:textSize="13sp" />
+    </LinearLayout>
+    <ImageButton android:id="@+id/prev" android:layout_width="40dp" android:layout_height="48dp" android:background="?android:selectableItemBackgroundBorderless"
+        android:contentDescription="Vorheriger Titel" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/i_skip_previous" android:visibility="gone" />
+    <ImageButton android:id="@+id/play" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:background="@drawable/w_round"
+        android:contentDescription="Abspielen" android:padding="11dp" android:scaleType="fitCenter" android:src="@drawable/i_play_arrow" android:tint="@color/page" />
+    <ImageButton android:id="@+id/next" android:layout_width="40dp" android:layout_height="48dp" android:background="?android:selectableItemBackgroundBorderless"
+        android:contentDescription="Nächster Titel" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/i_skip_next" android:visibility="gone" />
+</LinearLayout>
