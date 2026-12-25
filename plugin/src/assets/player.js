@@ -216,7 +216,12 @@ var lastFocus=null;
 function push(k){history.pushState({kb:k},'')}
 function showFull(){lastFocus=document.activeElement;full.hidden=false;document.documentElement.style.overflow='hidden';push('full');sync();full.querySelector('[data-do=close]').focus()}
 function hideFull(){full.hidden=true;document.documentElement.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
-window.addEventListener('popstate',function(){if(!full.hidden){hideFull();return}if(V.album){V.album=null;draw(true)}});
+/* Als Erster zugreifen: Der WordPress-Router lädt sonst bei „Zurück“ die ganze Seite neu und die Musik bricht ab. */
+window.addEventListener('popstate',function(e){
+ var ours=!full.hidden||V.album||(history.state&&history.state.kb);if(!ours)return;
+ e.stopImmediatePropagation();
+ if(!full.hidden)hideFull();else if(V.album){V.album=null;draw(true)}
+},true);
 function closeFull(){if(history.state&&history.state.kb==='full')history.back();else hideFull()}
 root.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||!root.contains(b))return;var d=b.dataset;

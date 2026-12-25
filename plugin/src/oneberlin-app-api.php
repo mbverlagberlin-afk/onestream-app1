@@ -2,13 +2,13 @@
 /**
  * Plugin Name: OneBerlin App-Schnittstelle
  * Description: Liefert der App Klangblick (früher OneStream) das laufende Programm mit Titel, Künstler, Album und Cover sowie den Sendeplan und enthält den Web-Player der Seite /stream/. Liest die Metadaten der Mediathek-Dateien, die auch Radio und Streaming nutzen.
- * Version: 1.9.1
+ * Version: 1.9.2
  * Author: MB Verlag & Media Sounds – OneBerlin
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'OBAPI_VERSION', '1.9.1' );
+define( 'OBAPI_VERSION', '1.9.2' );
 
 function obapi_first_meta( $id, $pattern ) {
 	$all = get_post_meta( $id );
