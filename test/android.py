@@ -179,6 +179,8 @@ def plays(secs=40):
 def install(apk):
     r = adb("install", "-r", "-g", apk)
     assert "Success" in r, r
+    # Android räumt die Aufgabe einer eben gelöschten Fassung verzögert auf und beendet dabei auch einen sofortigen Neustart (OneStream 1.7.2 genauso)
+    time.sleep(4)
 
 
 def version():
