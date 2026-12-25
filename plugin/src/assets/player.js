@@ -102,8 +102,8 @@ function radio(){
 }
 function draw(top){
  voteBox.appendChild(voteEl);lists=[];
- main.innerHTML=V.album?album(V.album):V.tab==='home'?home():V.tab==='search'?search():V.tab==='radio'?radio():'<h2 class="big">Du bestimmst mit</h2><div class="vh"></div>';
- if(V.tab==='vote'&&!V.album)main.querySelector('.vh').appendChild(voteEl);
+ main.innerHTML=V.album?album(V.album):V.tab==='home'?home():V.tab==='search'?search():V.tab==='radio'?radio():'<h2 class="big">Du bestimmst mit</h2><div class="kbvote"></div>';
+ if(V.tab==='vote'&&!V.album)main.querySelector(".kbvote").appendChild(voteEl);
  root.querySelectorAll('[data-tab]').forEach(function(b){var on=b.getAttribute('data-tab')===V.tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(top===true){var y=root.getBoundingClientRect().top;if(y<0)window.scrollTo(0,window.pageYOffset+y-8)}
  sync();

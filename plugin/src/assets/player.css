@@ -78,7 +78,9 @@
 #kb .app .tx{min-width:220px}
 #kb .app .tx b,#kb .app .tx span{white-space:normal}
 #kb .app .btn{min-height:46px}
-#kb .vote{background:#fff;color:#1a1a1a;border-radius:22px;padding:22px;margin-top:14px}
+#kb .vote{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start;background:#fff;color:#1a1a1a;border-radius:22px;padding:22px;margin-top:14px}
+#kb .vote>p{grid-column:1/-1}
+#kb .vote>.obhw{min-width:0;margin:0}
 #kb .vote h2,#kb .vote h3{color:#1a1a1a}
 #kb .dock{position:sticky;bottom:0;z-index:20;padding:0 14px 14px;pointer-events:none}
 #kb .dock>*{pointer-events:auto}
@@ -132,3 +134,4 @@
 #kb .tabs .on i{background:var(--brand)}
 }
 .page-id-221332 .ob-torline{display:none!important}
+#kb .vote>.obhw{max-width:none}
