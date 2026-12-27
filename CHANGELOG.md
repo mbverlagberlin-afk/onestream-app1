@@ -1,5 +1,4 @@
-## Klangblick 2.1
+## Klangblick 2.2
 
-- Herunterladen: Titel, Alben und Hörbücher auf dem Handy speichern und ohne Internet hören. Alles Gespeicherte steht auf der Startseite unter „Downloads“
-- Zwei Widgets für den Startbildschirm: der Player mit Cover und Tasten sowie OneBerlinRadio mit einem Tipp. Hinzufügen geht in der App unter „Konto“
-- Das Player-Widget macht mit der Musik dort weiter, wo du aufgehört hast
+- Auf der Startseite steht unter dem Radio jetzt ein Banner mit eigenen Angeboten und Angeboten unserer Partner. Damit bleibt Klangblick kostenlos
+- Wer mit HolDir Plus angemeldet ist, sieht keine Werbung

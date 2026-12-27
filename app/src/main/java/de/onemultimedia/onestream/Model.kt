@@ -38,10 +38,10 @@ class Album(val name: String, val artist: String, val year: String, val cover: S
 /** Anmeldung mit dem Konto der Website. */
 object Session {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("onestream", Context.MODE_PRIVATE)
-    private fun token(ctx: Context): String? = prefs(ctx).getString("token", null)?.takeIf { it.isNotEmpty() }
+    fun token(ctx: Context): String? = prefs(ctx).getString("token", null)?.takeIf { it.isNotEmpty() }
     fun name(ctx: Context): String = prefs(ctx).getString("name", "") ?: ""
     fun loggedIn(ctx: Context) = token(ctx) != null
-    fun logout(ctx: Context) = prefs(ctx).edit().remove("token").remove("name").apply()
+    fun logout(ctx: Context) { prefs(ctx).edit().remove("token").remove("name").apply(); Banner.forget(ctx) }
 
     /** null = angemeldet, sonst eine Meldung für den Hörer. */
     fun login(ctx: Context, user: String, pass: String): String? {
@@ -52,6 +52,7 @@ object Session {
             c.outputStream.use { it.write(("user=" + URLEncoder.encode(user, "UTF-8") + "&pass=" + URLEncoder.encode(pass, "UTF-8")).toByteArray()) }
             val j = JSONObject(Net.read(c))
             prefs(ctx).edit().putString("token", j.getString("token")).putString("name", j.optString("name")).apply()
+            Banner.forget(ctx)
             refresh(ctx)
             null
         } catch (e: Net.Status) {

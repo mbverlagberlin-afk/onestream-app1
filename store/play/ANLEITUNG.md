@@ -54,8 +54,8 @@ PRAKTISCH IM ALLTAG
 • Weiterhören, wo du aufgehört hast
 
 OHNE HAKEN
-• Kostenlos und ohne eingeblendete Werbung
-• Keine Analyse- oder Werbedienste
+• Kostenlos, mit einem Banner auf der Startseite
+• Keine Analysedienste und keine Werbenetzwerke
 • Anmeldung mit einem Konto von oneberlinmedia.de ist freiwillig
 
 Im laufenden Radioprogramm können Werbespots zu hören sein. Beim Hören über das Mobilfunknetz wird Datenvolumen verbraucht. Namen und Logos anderer Radiosender gehören den jeweiligen Sendern. Klangblick ist kein Angebot dieser Sender.
@@ -73,7 +73,7 @@ Eine App von OneBerlinMedia aus Berlin.
 
 | Frage | Antwort |
 |---|---|
-| Werbung | Nein |
+| Werbung | Ja (eigenes Banner auf der Startseite, ohne Werbenetzwerk) |
 | App-Zugriff | Alle Funktionen sind ohne besonderen Zugang nutzbar |
 | Zielgruppe | „16 bis 17“ und „18 Jahre und älter“ |
 | Werbe-ID | Nein |

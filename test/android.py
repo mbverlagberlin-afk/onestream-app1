@@ -228,17 +228,25 @@ def t_kaltstart():
     assert -1 not in ms, "ein Start wurde nicht fertig"
 
 
+def banner():
+    """Was die Website gerade als Banner ausliefert, None wenn keins läuft."""
+    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy"}', {"Content-Type": "application/json", "User-Agent": "Klangblick-Test"})
+    return json.load(urllib.request.urlopen(q, timeout=30))["banner"]
+
+
 def t_startseite():
     start()
     wait("Alben", 40, True)
     time.sleep(5)
+    b = banner()
+    if b:
+        wait(b["label"], exact=True); wait(b["title"], exact=True)
     shot("start")
     scroll_to("Einzelne Titel")
     scroll_to("Alle 17 Titel" if find("Alle 17 Titel", nodes()) else "Titel zeigen")
     shot("start-2")
     scroll_to("Hörbücher")
     shot("start-3")
-    assert not find("Anzeige", nodes(), True), "Werbung ist noch da"
 
 
 def t_album():
@@ -569,11 +577,11 @@ def t_konto():
     login("frei", "falsch")
     wait("Das hat nicht geklappt")
     login("frei", "richtig")
-    wait("Alles kostenlos, ohne Werbung")
+    wait("Alles kostenlos")
     shot("konto-frei")
     start()
     tab("Konto")
-    wait("Alles kostenlos, ohne Werbung")
+    wait("Alles kostenlos")
     touch(scroll_to("Abmelden"))
     wait("E-Mail oder Benutzername")
     assert not find("Premium", nodes()), "Premium ist noch zu sehen"

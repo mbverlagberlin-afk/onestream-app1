@@ -242,7 +242,7 @@ class MainActivity : Activity() {
 
         if (filter == "Downloads") { downloads(p); return }
         val all = filter == "Alles"
-        if (all) b.addView(liveCard(p), ui.lp(-1, -2, top = 18))
+        if (all) { b.addView(liveCard(p), ui.lp(-1, -2, top = 18)); b.addView(banner()) }
         if (!Library.loaded) {
             b.addView(ui.para(message ?: "Musik wird geladen …"), ui.lp(-1, -2, top = 16))
             if (message != null) b.addView(ui.button("Noch einmal versuchen", false) { message = null; select(0); loadAll() })
@@ -323,6 +323,23 @@ class MainActivity : Activity() {
             icon.imageTintList = ColorStateList.valueOf(if (has) ui.accent else ui.muted)
             box.contentDescription = when { has -> "Heruntergeladen"; now != null -> "Download abbrechen"; else -> "Herunterladen" }
         }
+    }
+
+    /** Werbebanner von der Website. Bis eins da ist, nimmt der Platz keinen Raum ein. */
+    private fun banner(): View {
+        val slot = ui.col()
+        fun show(a: Banner.Ad) {
+            slot.addView(ui.text(a.label, 12f, ui.muted), ui.lp(-1, -2, top = 14, bottom = 4))
+            slot.addView(ImageView(this).apply {
+                setImageBitmap(a.picture); adjustViewBounds = true; contentDescription = a.title
+                background = ui.bg(ui.card, 16); clipToOutline = true
+                setOnClickListener { web(a.url) }
+            }, ui.lp(-1, -2))
+            Banner.seen(a)
+        }
+        val a = Banner.cached(this)
+        if (a != null) show(a) else background({ Banner.load(this, Session.token(this)) }) { if (it != null && slot.isAttachedToWindow) show(it) }
+        return slot
     }
 
     private fun liveCard(p: Page): View {
@@ -578,11 +595,11 @@ class MainActivity : Activity() {
             r.addView(ui.text(Session.name(this).take(1).uppercase().ifEmpty { "?" }, 22f, Color.WHITE, true).apply { gravity = Gravity.CENTER; background = ui.brand(28) }, ui.lp(56, 56, end = 16))
             val c = ui.col()
             c.addView(ui.text(Session.name(this).ifEmpty { "Angemeldet" }, 19f, ui.ink, true, 1))
-            c.addView(ui.text("Alles kostenlos, ohne Werbung", 14f, ui.accent, true), ui.lp(-1, -2, top = 3))
+            c.addView(ui.text("Alles kostenlos", 14f, ui.accent, true), ui.lp(-1, -2, top = 3))
             r.addView(c, ui.lp(0, -2, 1f))
             b.addView(r, ui.lp(-1, -2, top = 16))
         } else {
-            b.addView(ui.para("Alles in Klangblick ist kostenlos und ohne Werbung. Ein Konto brauchst du dafür nicht. Wenn du auf oneberlinmedia.de eins hast, kannst du dich hier anmelden."))
+            b.addView(ui.para("Alles in Klangblick ist kostenlos. Ein Konto brauchst du dafür nicht. Wenn du auf oneberlinmedia.de eins hast, kannst du dich hier anmelden."))
             val user = field("E-Mail oder Benutzername").apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS; setAutofillHints(View.AUTOFILL_HINT_USERNAME); imeOptions = EditorInfo.IME_ACTION_NEXT }
             val pass = field("Passwort", true).apply { setAutofillHints(View.AUTOFILL_HINT_PASSWORD); imeOptions = EditorInfo.IME_ACTION_DONE }
             b.addView(user, ui.lp(-1, -2, top = 8)); b.addView(pass, ui.lp(-1, -2, top = 10))
