@@ -230,7 +230,7 @@ def t_kaltstart():
 
 def banner():
     """Was die Website gerade als Banner ausliefert, None wenn keins läuft."""
-    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy"}', {"Content-Type": "application/json", "User-Agent": "Klangblick-Test"})
+    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy","live":true}', {"Content-Type": "application/json", "User-Agent": "Klangblick-Test"})
     return json.load(urllib.request.urlopen(q, timeout=30))["banner"]
 
 

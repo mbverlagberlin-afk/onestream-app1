@@ -328,17 +328,15 @@ class MainActivity : Activity() {
     /** Werbebanner von der Website. Bis eins da ist, nimmt der Platz keinen Raum ein. */
     private fun banner(): View {
         val slot = ui.col()
-        fun show(a: Banner.Ad) {
-            slot.addView(ui.text(a.label, 12f, ui.muted), ui.lp(-1, -2, top = 14, bottom = 4))
-            slot.addView(ImageView(this).apply {
-                setImageBitmap(a.picture); adjustViewBounds = true; contentDescription = a.title
-                background = ui.bg(ui.card, 16); clipToOutline = true
-                setOnClickListener { web(a.url) }
-            }, ui.lp(-1, -2))
-            Banner.seen(a)
+        fun show(a: Banner.Ad?) {
+            Banner.window(this, ::web)
+            if (a == null) return
+            val label = ui.text(a.label, 12f, ui.muted).apply { visibility = View.GONE }
+            slot.addView(label, ui.lp(-1, -2, top = 14, bottom = 4))
+            slot.addView(Banner.view(this, a, ::web) { label.visibility = View.VISIBLE }, ui.lp(-1, -2))
         }
         val a = Banner.cached(this)
-        if (a != null) show(a) else background({ Banner.load(this, Session.token(this)) }) { if (it != null && slot.isAttachedToWindow) show(it) }
+        if (a != null) show(a) else background({ Banner.load(this, Session.token(this)) }) { if (slot.isAttachedToWindow) show(it) }
         return slot
     }
 
