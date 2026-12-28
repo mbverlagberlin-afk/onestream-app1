@@ -52,12 +52,19 @@ def live():
     return json.load(urllib.request.urlopen(q, timeout=30))
 
 
-def await_popup(secs=8):
-    """Läuft gerade ein Werbefenster, erscheint es kurz nach dem Start. nodes() schließt es wie ein Nutzer mit dem X."""
-    before, end = popups, time.time() + secs
-    if live()["fenster"]:
-        while popups == before and time.time() < end:
-            nodes()
+def ads(on):
+    """Mit Werbung läuft nur die Prüfung der Werbung selbst. Sonst schöbe sie sich je nach Kampagne zwischen die Schritte."""
+    sh(f"settings put global holdir_ohne_werbung {0 if on else 1}")
+
+
+def check_ads():
+    """Nach dem Start: Das laufende Werbefenster kommt und geht mit dem X, das Banner steht auf der Startseite."""
+    now, end = live(), time.time() + 60
+    while now["fenster"] and not popups and time.time() < end:
+        nodes()
+    assert popups or not now["fenster"], "Werbefenster fehlt"
+    if now["banner"]:
+        wait(now["banner"]["label"], exact=True); wait(now["banner"]["title"], exact=True)
 
 
 def nodes():
@@ -169,7 +176,6 @@ def start(fresh=True):
         note(f"Start nach {time.time() - a:.0f} s nicht fertig, Prozess {pid}:", sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -4"), stack)
         raise AssertionError("App hängt beim Start")
     time.sleep(2)
-    await_popup()
 
 
 def back():
@@ -266,15 +272,16 @@ def t_kaltstart():
 
 
 def t_startseite():
+    ads(True)
+    try:
+        start()
+        check_ads()
+        shot("start")
+    finally:
+        ads(False)
     start()
     wait("Alben", 40, True)
     time.sleep(5)
-    ads = live()
-    assert popups or not ads["fenster"], "Werbefenster fehlt"
-    b = ads["banner"]
-    if b:
-        wait(b["label"], exact=True); wait(b["title"], exact=True)
-    shot("start")
     scroll_to("Einzelne Titel")
     scroll_to("Alle 17 Titel" if find("Alle 17 Titel", nodes()) else "Titel zeigen")
     shot("start-2")
@@ -658,6 +665,7 @@ def main():
     for s in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         sh(f"settings put global {s} 0")
     sh("settings put global stay_on_while_plugged_in 7; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -G 8M")
+    ads(False)
     fails = 0
     for t in (t_umstieg, t_kaltstart, t_startseite, t_album, t_titel_ohne_album, t_hoerbuch, t_radio, t_sender, t_suche, t_offline, t_download, t_widgets, t_konto, t_update, t_kein_absturz):
         if os.environ.get("NUR") and t.__name__[2:] not in os.environ["NUR"].split(","):
