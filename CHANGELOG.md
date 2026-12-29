@@ -1,6 +1,6 @@
 ## OneBerlinMusic 2.4
 
-- Klangblick heißt jetzt OneBerlinMusic: neuer Name und neues Logo
+- Klangblick heißt jetzt OneBerlinMusic: neuer Name, neues Logo und ein helles App-Symbol
 - Die App ist jetzt hell und freundlich, passend zur neuen Seite oneberlinmedia.de/stream
 - Deine Downloads, deine Anmeldung und deine Widgets bleiben erhalten
 
