@@ -48,7 +48,7 @@ def ad_close(ns):
 
 
 def live():
-    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy","live":true}', {"Content-Type": "application/json", "User-Agent": "Klangblick-Test"})
+    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy","live":true}', {"Content-Type": "application/json", "User-Agent": "OneBerlinMusic-Test"})
     return json.load(urllib.request.urlopen(q, timeout=30))
 
 
@@ -75,7 +75,7 @@ def nodes():
         if x.startswith("<?xml"):
             ns = [n.attrib for n in ET.fromstring(x).iter("node")]
             stuck = next((n["text"] for n in ns if "responding" in n["text"]), None)
-            if stuck and "Klangblick" not in stuck:
+            if stuck and "OneBerlinMusic" not in stuck:
                 touch(next(n for n in ns if n["text"] == "Wait"))
                 continue
             x = ad_close(ns)
@@ -252,7 +252,7 @@ def t_umstieg():
     install(REAL)
     sh("logcat -c")
     start()
-    wait("Klangblick")
+    wait("OneBerlinMusic")
     note("Update von 1.7.2 auf", version())
 
 
@@ -263,7 +263,7 @@ def t_kaltstart():
         sh(f"pm uninstall {PKG}")
         install(REAL)
         start()
-        wait("Klangblick")
+        wait("OneBerlinMusic")
         sh(f"am force-stop {PKG}")
         m = re.search(r"TotalTime: (\d+)", sh(f"am start -W -n {PKG}/.MainActivity"))
         ms.append(int(m.group(1)) if m else -1)
@@ -593,7 +593,7 @@ class Server(http.server.BaseHTTPRequestHandler):
             if t == "frei": self.send(200, {"name": "Frei"})
             else: self.send(401, {})
         elif self.path == "/latest.json":
-            self.send(200, {"tag_name": "v1.9.1", "assets": [{"name": "Klangblick.apk", "browser_download_url": "http://10.0.2.2:8098/neu.apk", "digest": "sha256:" + hashlib.sha256(open(V2, "rb").read()).hexdigest()}]})
+            self.send(200, {"tag_name": "v1.9.1", "assets": [{"name": "OneBerlinMusic.apk", "browser_download_url": "http://10.0.2.2:8098/neu.apk", "digest": "sha256:" + hashlib.sha256(open(V2, "rb").read()).hexdigest()}]})
         elif self.path == "/neu.apk":
             self.send(200, open(V2, "rb").read(), "application/vnd.android.package-archive")
         else: self.send(404, {})
@@ -648,7 +648,7 @@ def t_update():
     time.sleep(8)  # Android beendet die App beim Austausch, das muss vorbei sein
     start()
     tab("Konto")
-    scroll_to("Klangblick 1.9.1")
+    scroll_to("OneBerlinMusic 1.9.1")
 
 
 def t_kein_absturz():
@@ -683,7 +683,7 @@ def main():
     with open(f"{OUT}/{SDK}-ergebnis.txt", "w") as f:
         f.write("\n".join(results) + "\n")
     with open(f"{OUT}/{SDK}-logcat.txt", "w") as f:
-        f.write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search(r"Klangblick|AndroidRuntime|ExoPlayer|ForegroundService|ANR in", l))[-60000:])
+        f.write("\n".join(l for l in adb("logcat", "-d").splitlines() if re.search(r"OneBerlinMusic|AndroidRuntime|ExoPlayer|ForegroundService|ANR in", l))[-60000:])
     sys.exit(1 if fails else 0)
 
 

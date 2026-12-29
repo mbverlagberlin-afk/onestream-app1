@@ -36,7 +36,7 @@ jobs:
           gradle :app:assembleRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=$(( ${{ github.run_number }} + 1000 ))
           gradle -q :app:bundleRelease -Pplay # Fassung für Google Play
           mkdir -p dist testapk
-          cp app/build/outputs/apk/release/app-release.apk dist/Klangblick.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/OneBerlinMusic.apk
       - name: Zwei Testversionen mit eigenem Server für Anmeldung und Update bauen
         run: |
           for N in 0 1; do
@@ -78,7 +78,7 @@ jobs:
           profile: pixel_5
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: python3 test/android.py testapk/alt.apk dist/Klangblick.apk testapk/1.9.0.apk testapk/1.9.1.apk
+          script: python3 test/android.py testapk/alt.apk dist/OneBerlinMusic.apk testapk/1.9.0.apk testapk/1.9.1.apk
       - name: Ersten Versuch festhalten
         if: steps.erster.outcome == 'failure'
         run: |
@@ -95,7 +95,7 @@ jobs:
           profile: pixel_5
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: python3 test/android.py testapk/alt.apk dist/Klangblick.apk testapk/1.9.0.apk testapk/1.9.1.apk
+          script: python3 test/android.py testapk/alt.apk dist/OneBerlinMusic.apk testapk/1.9.0.apk testapk/1.9.1.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "testbilder-${{ matrix.api }}", path: test/out, if-no-files-found: ignore }
@@ -133,12 +133,13 @@ jobs:
           esac
       - uses: actions/download-artifact@v4
         with: { name: dist, path: dist }
-      - run: cp dist/Klangblick.apk dist/OneStream.apk # alter Download-Name, damit bestehende Links weiter funktionieren
+      - name: Alte Download-Namen mitliefern, damit bestehende Links und Updates installierter Apps weiter funktionieren
+        run: for N in Klangblick OneStream; do cp dist/OneBerlinMusic.apk dist/$N.apk; done
       - uses: softprops/action-gh-release@v2
         if: steps.neu.outputs.ja == '1'
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
-          name: Klangblick ${{ needs.bauen.outputs.version }}
+          name: OneBerlinMusic ${{ needs.bauen.outputs.version }}
           body_path: CHANGELOG.md
           files: dist/*

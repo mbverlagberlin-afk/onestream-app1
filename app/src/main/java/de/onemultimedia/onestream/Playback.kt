@@ -89,7 +89,7 @@ object Playback {
         player?.let { return it }
         app = ctx.applicationContext
         val http = DefaultHttpDataSource.Factory()
-            .setUserAgent("Klangblick/" + BuildConfig.VERSION_NAME)
+            .setUserAgent("OneBerlinMusic/" + BuildConfig.VERSION_NAME)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
         // Der Radio-Server liefert Dateien nur von Anfang an. Der Abspieler überspringt dann bis zur Live-Stelle.
@@ -354,7 +354,7 @@ object Playback {
 
         override fun onPlayerError(e: PlaybackException) {
             failures++
-            android.util.Log.w("Klangblick", "Wiedergabe: ${e.errorCodeName}", e)
+            android.util.Log.w("OneBerlinMusic", "Wiedergabe: ${e.errorCodeName}", e)
             // Der Download wurde inzwischen gelöscht: denselben Titel aus dem Netz weiterspielen
             val p = player
             val t = track

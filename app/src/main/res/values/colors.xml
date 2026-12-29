@@ -1,10 +1,12 @@
 <resources>
-    <color name="page">#0F0B1A</color>
-    <color name="card">#1C1530</color>
-    <color name="card2">#2A2145</color>
+    <color name="page">#0A0711</color>
+    <color name="card">#1A1326</color>
+    <color name="card2">#2B2040</color>
     <color name="ink">#FFFFFF</color>
     <color name="muted">#B9B0D0</color>
-    <color name="accent">#FF9A5A</color>
-    <color name="violet">#7B2FF7</color>
-    <color name="orange">#C2410C</color>
+    <color name="accent">#FF7A95</color>
+    <!-- Verlauf aus dem Logo: Rot, Magenta, Violett -->
+    <color name="brand_a">#E0203A</color>
+    <color name="brand_b">#C01A8C</color>
+    <color name="brand_c">#7B2FF7</color>
 </resources>

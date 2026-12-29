@@ -46,7 +46,7 @@ object Updater {
         c.setRequestProperty("Accept", "application/vnd.github+json")
         val json = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
         val assets = json.getJSONArray("assets")
-        val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.let { l -> l.firstOrNull { it.getString("name") == "Klangblick.apk" } ?: l.first { it.getString("name").endsWith(".apk") } }
+        val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.let { l -> l.firstOrNull { it.getString("name") == "OneBerlinMusic.apk" } ?: l.first { it.getString("name").endsWith(".apk") } }
         return Update(
             json.getString("tag_name").removePrefix("v"), apk.getString("browser_download_url"),
             apk.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"),
@@ -59,7 +59,7 @@ object Updater {
         val target = c.getHeaderField("Location") ?: throw IOException("HTTP ${c.responseCode}")
         val tag = target.substringAfter("/tag/", "")
         if (tag.isEmpty()) throw IOException(target)
-        return Update(tag.removePrefix("v"), "$WEB/download/Klangblick.apk", null)
+        return Update(tag.removePrefix("v"), "$WEB/download/OneBerlinMusic.apk", null)
     }
 
     fun isNewer(a: String, b: String): Boolean {

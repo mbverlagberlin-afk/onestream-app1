@@ -14,7 +14,7 @@ object Net {
 
     fun open(url: String, token: String? = null): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
         connectTimeout = 12000; readTimeout = 20000
-        setRequestProperty("User-Agent", "Klangblick/" + BuildConfig.VERSION_NAME)
+        setRequestProperty("User-Agent", "OneBerlinMusic/" + BuildConfig.VERSION_NAME)
         if (token != null) setRequestProperty("Authorization", "Bearer $token")
     }
 

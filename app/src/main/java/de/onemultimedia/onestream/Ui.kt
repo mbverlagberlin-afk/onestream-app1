@@ -24,8 +24,9 @@ class Ui(private val act: Activity) {
     val ink = act.getColor(R.color.ink)
     val muted = act.getColor(R.color.muted)
     val accent = act.getColor(R.color.accent)
-    private val violet = act.getColor(R.color.violet)
-    private val orange = act.getColor(R.color.orange)
+    private val brandA = act.getColor(R.color.brand_a)
+    private val brandB = act.getColor(R.color.brand_b)
+    private val brandC = act.getColor(R.color.brand_c)
     private val bold = Typeface.create("sans-serif-medium", Typeface.BOLD)
 
     fun dp(v: Int) = (v * act.resources.displayMetrics.density + 0.5f).toInt()
@@ -33,7 +34,7 @@ class Ui(private val act: Activity) {
         LinearLayout.LayoutParams(if (w > 0) dp(w) else w, if (h > 0) dp(h) else h, weight).apply { topMargin = dp(top); marginEnd = dp(end); marginStart = dp(start); bottomMargin = dp(bottom) }
 
     fun bg(color: Int, radius: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat() }
-    fun brand(radius: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(violet, Color.parseColor("#B0329B"), orange)).apply { cornerRadius = dp(radius).toFloat() }
+    fun brand(radius: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(brandA, brandB, brandC)).apply { cornerRadius = dp(radius).toFloat() }
     fun ripple(under: GradientDrawable, radius: Int) = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), under, bg(Color.WHITE, radius))
 
     fun col(gravity: Int = Gravity.NO_GRAVITY) = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; this.gravity = gravity }
@@ -92,7 +93,7 @@ class Ui(private val act: Activity) {
         return box
     }
 
-    private val pairs = listOf("#7B2FF7" to "#C63BB5", "#C63BB5" to "#E0662B", "#3F2BD8" to "#8B3DFF", "#A3246E" to "#E0662B", "#4B1FA8" to "#B0329B", "#1D4E9E" to "#7B2FF7")
+    private val pairs = listOf("#7B2FF7" to "#C63BB5", "#C01A8C" to "#E0203A", "#3F2BD8" to "#8B3DFF", "#A3246E" to "#E0203A", "#4B1FA8" to "#B0329B", "#1D4E9E" to "#7B2FF7")
     fun gradientFor(name: String, radius: Int): GradientDrawable {
         val (a, b) = pairs[(name.hashCode() and 0x7fffffff) % pairs.size]
         return GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor(a), Color.parseColor(b))).apply { cornerRadius = dp(radius).toFloat() }

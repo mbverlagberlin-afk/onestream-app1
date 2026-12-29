@@ -229,10 +229,10 @@ class MainActivity : Activity() {
         val b = p.box
         val head = ui.row()
         head.addView(FrameLayout(this).apply {
-            background = ui.brand(12)
-            addView(ui.symbol(R.drawable.ic_notify, Color.WHITE), FrameLayout.LayoutParams(ui.dp(30), ui.dp(30), Gravity.CENTER))
-        }, ui.lp(40, 40, end = 12))
-        head.addView(ui.text("Klangblick", 26f, ui.ink, true), ui.lp(0, -2, 1f))
+            background = ui.bg(Color.BLACK, 12); clipToOutline = true
+            addView(ImageView(context).apply { setImageResource(R.drawable.zeichen) }, FrameLayout.LayoutParams(-1, -1))
+        }, ui.lp(48, 48, end = 12))
+        head.addView(ui.text("OneBerlinMusic", 26f, ui.ink, true), ui.lp(0, -2, 1f))
         b.addView(head)
         updateCard()?.let { b.addView(it, ui.lp(-1, -2, top = 16)) }
 
@@ -597,7 +597,7 @@ class MainActivity : Activity() {
             r.addView(c, ui.lp(0, -2, 1f))
             b.addView(r, ui.lp(-1, -2, top = 16))
         } else {
-            b.addView(ui.para("Alles in Klangblick ist kostenlos. Ein Konto brauchst du dafür nicht. Wenn du auf oneberlinmedia.de eins hast, kannst du dich hier anmelden."))
+            b.addView(ui.para("Alles in OneBerlinMusic ist kostenlos. Ein Konto brauchst du dafür nicht. Wenn du auf oneberlinmedia.de eins hast, kannst du dich hier anmelden."))
             val user = field("E-Mail oder Benutzername").apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS; setAutofillHints(View.AUTOFILL_HINT_USERNAME); imeOptions = EditorInfo.IME_ACTION_NEXT }
             val pass = field("Passwort", true).apply { setAutofillHints(View.AUTOFILL_HINT_PASSWORD); imeOptions = EditorInfo.IME_ACTION_DONE }
             b.addView(user, ui.lp(-1, -2, top = 8)); b.addView(pass, ui.lp(-1, -2, top = 10))
@@ -628,14 +628,14 @@ class MainActivity : Activity() {
         entry(R.drawable.i_person, "Datenschutz") { web("https://oneberlinmedia.de/datenschutz/") }
         if (Session.loggedIn(this)) entry(R.drawable.i_logout, "Abmelden") { Session.logout(this); select(3) }
         b.addView(list, ui.lp(-1, -2, top = 24))
-        b.addView(ui.text("Klangblick ${BuildConfig.VERSION_NAME} · früher OneStream", 13f, ui.muted).apply { gravity = Gravity.CENTER }, ui.lp(-1, -2, top = 18))
+        b.addView(ui.text("OneBerlinMusic ${BuildConfig.VERSION_NAME} · früher Klangblick", 13f, ui.muted).apply { gravity = Gravity.CENTER }, ui.lp(-1, -2, top = 18))
     }
 
     /** Android fragt selbst nach und legt das Widget dann auf den Startbildschirm. */
     private fun addWidget() {
         val m = AppWidgetManager.getInstance(this)
         if (m == null || !m.isRequestPinAppWidgetSupported) {
-            AlertDialog.Builder(this).setTitle("Widget hinzufügen").setMessage("Halte auf dem Startbildschirm eine freie Stelle gedrückt, tippe auf „Widgets“ und such dort nach Klangblick.").setPositiveButton("Verstanden", null).show()
+            AlertDialog.Builder(this).setTitle("Widget hinzufügen").setMessage("Halte auf dem Startbildschirm eine freie Stelle gedrückt, tippe auf „Widgets“ und such dort nach OneBerlinMusic.").setPositiveButton("Verstanden", null).show()
             return
         }
         AlertDialog.Builder(this).setTitle("Welches Widget?").setItems(arrayOf("Player: Titel mit Tasten", "Radio: ein Tipp, und es läuft")) { _, i ->
@@ -675,7 +675,7 @@ class MainActivity : Activity() {
         val u = update ?: return
         if (updating) return
         if (!Updater.allowed(this)) {
-            AlertDialog.Builder(this).setTitle("Einmal erlauben").setMessage("Android fragt, ob Klangblick Updates installieren darf. Schalte auf der nächsten Seite „Dieser Quelle vertrauen“ ein und geh zurück. Danach geht es von allein weiter.")
+            AlertDialog.Builder(this).setTitle("Einmal erlauben").setMessage("Android fragt, ob OneBerlinMusic Updates installieren darf. Schalte auf der nächsten Seite „Dieser Quelle vertrauen“ ein und geh zurück. Danach geht es von allein weiter.")
                 .setPositiveButton("Weiter") { _, _ -> askedPermission = true; Updater.askPermission(this) }.setNegativeButton("Abbrechen", null).show()
             return
         }
@@ -766,7 +766,7 @@ class MainActivity : Activity() {
         if (Playback.mode == Playback.Mode.NONE) return
         hideKeyboard()
         playerBox.removeAllViews()
-        playerBox.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#4B1FA8"), Color.parseColor("#3A1450"), ui.page))
+        playerBox.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#5A1450"), Color.parseColor("#2A1048"), ui.page))
         val sv = ScrollView(this).apply { isFillViewport = true; isVerticalScrollBarEnabled = false }
         val c = ui.col(Gravity.CENTER_HORIZONTAL).apply { setPadding(ui.dp(24), ui.dp(8), ui.dp(24), ui.dp(24)) }
         sv.addView(c)

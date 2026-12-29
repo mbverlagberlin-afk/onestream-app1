@@ -87,7 +87,7 @@ object Banner {
         val c = URL(HOME + "wp-json/" + path).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 10000; c.readTimeout = 15000; c.requestMethod = "POST"; c.doOutput = true
-            c.setRequestProperty("User-Agent", "Klangblick/" + BuildConfig.VERSION_NAME)
+            c.setRequestProperty("User-Agent", "OneBerlinMusic/" + BuildConfig.VERSION_NAME)
             c.setRequestProperty("Content-Type", "application/json")
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
             c.outputStream.use { it.write(body.toString().toByteArray()) }

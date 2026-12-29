@@ -1,11 +1,11 @@
-# Klangblick in die Google Play Console bringen
+# OneBerlinMusic in die Google Play Console bringen
 
 Alles zum Ausfüllen, Schritt für Schritt. Diese Seite kann auch ein Helfer im Browser abarbeiten.
 An der App wird nichts geändert: Alle Funktionen und Zugriffe bleiben. Die Zustimmung zu Googles Verträgen und Erklärungen gibt der Besitzer des Kontos selbst.
 
 | | |
 |---|---|
-| App-Name | Klangblick: Musik und Radio |
+| App-Name | OneBerlinMusic: Musik & Radio |
 | Paketname | `de.onemultimedia.onestream` |
 | Version | 2.1.0 (Versionscode 20100) |
 | Datei | [Klangblick-2.1.0-play.aab](https://raw.githubusercontent.com/mbverlagberlin-afk/eigener-app-store-auf-webseite/app-dateien/Klangblick-2.1.0-play.aab) |
@@ -27,7 +27,7 @@ OneBerlinRadio live, Musik und Hörbücher. Kostenlos, auch ohne Internet.
 **Vollständige Beschreibung**
 
 ```
-Klangblick bringt Musik, Hörbücher und Radio aus Berlin auf dein Handy. Du kannst sofort loshören, ein Konto brauchst du nicht.
+OneBerlinMusic bringt Musik, Hörbücher und Radio aus Berlin auf dein Handy. Du kannst sofort loshören, ein Konto brauchst du nicht.
 
 ONEBERLINRADIO LIVE
 • Mit einem Tipp einschalten
@@ -58,7 +58,7 @@ OHNE HAKEN
 • Keine Analysedienste und keine Werbenetzwerke
 • Anmeldung mit einem Konto von oneberlinmedia.de ist freiwillig
 
-Im laufenden Radioprogramm können Werbespots zu hören sein. Beim Hören über das Mobilfunknetz wird Datenvolumen verbraucht. Namen und Logos anderer Radiosender gehören den jeweiligen Sendern. Klangblick ist kein Angebot dieser Sender.
+Im laufenden Radioprogramm können Werbespots zu hören sein. Beim Hören über das Mobilfunknetz wird Datenvolumen verbraucht. Namen und Logos anderer Radiosender gehören den jeweiligen Sendern. OneBerlinMusic ist kein Angebot dieser Sender.
 
 Eine App von OneBerlinMedia aus Berlin.
 ```
@@ -104,7 +104,7 @@ The user starts music, an audiobook or live radio. Playback must continue when t
 ## Test und Veröffentlichung
 
 1. „Testen“ → „Geschlossener Test“ → Länder Deutschland, Österreich, Schweiz.
-2. Tester: E-Mail-Liste „AppVorkoster Klangblick“ mit der CSV aus AppVorkoster (WordPress). Rückmeldungen an kontakt@oneberlinmedia.de.
+2. Tester: E-Mail-Liste „AppVorkoster OneBerlinMusic“ mit der CSV aus AppVorkoster (WordPress). Rückmeldungen an kontakt@oneberlinmedia.de.
 3. Release erstellen, bei der App-Signatur Googles Vorschlag annehmen und die AAB hochladen.
 4. Versionshinweise eintragen und zur Überprüfung senden:
 

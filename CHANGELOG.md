@@ -1,3 +1,8 @@
+## OneBerlinMusic 2.4
+
+- Klangblick heißt jetzt OneBerlinMusic: neuer Name, neues Logo und passende Farben
+- Deine Downloads, deine Anmeldung und deine Widgets bleiben erhalten
+
 ## Klangblick 2.3
 
 - Das Banner auf der Startseite läuft jetzt mit Bewegung, genau so wie auf unserer Webseite

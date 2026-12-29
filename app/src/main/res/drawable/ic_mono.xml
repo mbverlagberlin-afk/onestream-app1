@@ -1,0 +1,10 @@
+<!-- Zeichen aus dem Logo in einer Farbe, nachgezeichnet im Maß von marke/original.png -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.066" android:scaleY="0.066" android:translateX="13.64" android:translateY="26.02">
+        <path android:fillColor="#FFFFFF" android:pathData="M228,465 C245,250 410,108 608,108 C806,108 970,250 990,465 L958,465 C930,290 790,176 608,176 C430,176 290,290 262,465 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M256,462 V663 C212,663 183,618 183,562 C183,506 212,462 256,462 Z M967,462 V663 C1011,663 1040,618 1040,562 C1040,506 1011,462 967,462 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M284,468 A46,46 0 0 1 376,468 V660 A46,46 0 0 1 284,660 Z M856,468 A46,46 0 0 1 948,468 V660 A46,46 0 0 1 856,660 Z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="46" android:strokeLineJoin="round" android:pathData="M460,320 Q460,270 505,296 L800,472 Q836,505 800,538 L505,714 Q460,740 460,690 Z" />
+    </group>
+</vector>
