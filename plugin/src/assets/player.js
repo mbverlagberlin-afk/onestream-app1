@@ -59,10 +59,11 @@ function fetchNow(){return get(C.api+'now?t='+Date.now()).then(function(d){d.at=
 var lists=[];
 function cover(url,name,icon){return '<span class="cv">'+ic(icon||'music_note')+(url?'<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span>'}
 function logo(s){var l=C.logos[s.name];return l?'<span class="lg'+(l[1]?' d':'')+'"><img src="'+esc(C.assets+'sender/'+l[0])+'" alt=""></span>':s.logo?cover(https(s.logo),s.name,'radio'):'<span class="lg">'+esc(s.name)+'</span>'}
-function tile(a){lists.push(a);return '<button class="tile" data-album="'+(lists.length-1)+'">'+cover(a.cover,a.name,a.kind==='Hörbuch'?'menu_book':'')+'<b>'+esc(a.name)+'</b><span class="a">'+esc(a.artist)+'</span></button>'}
-function rows(ts,n,num,skip){lists.push(ts);var k=lists.length-1;return '<div>'+ts.slice(0,n||ts.length).map(function(t,i){var sub=t.artist===skip?'':(t.artist||t.album);
+function tile(a){lists.push(a);var k=lists.length-1;return '<div class="tile"><button class="go" data-album="'+k+'">'+cover(a.cover,a.name,a.kind==='Hörbuch'?'menu_book':'')+'<b>'+esc(a.name)+'</b><span class="a">'+esc(a.artist)+'</span></button><button class="pl" data-play="'+k+'" aria-label="'+esc(a.name)+' abspielen">'+ic('play_arrow')+'</button></div>'}
+function rows(ts,n,num,skip){lists.push(ts);var k=lists.length-1;return '<div class="rows'+(num?' one':'')+'">'+ts.slice(0,n||ts.length).map(function(t,i){var sub=t.artist===skip?'':(t.artist||t.album);
  return '<button class="trk" data-list="'+k+'" data-i="'+i+'" data-id="'+esc(t.id)+'">'+(num?'<span class="no">'+(i+1)+'</span>':cover(t.cover,t.title))+'<span class="tx"><b>'+esc(t.title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</span>'+ic('play_arrow')+'</button>'}).join('')+'</div>'}
-function live(){return '<section class="live"><div class="t"><span class="pill">● LIVE</span><p class="n">'+RADIO+'</p><p class="s" data-r="song"></p></div><span data-r="cover"></span><button class="btn w" data-do="radio"><span data-r="icon"></span><span data-r="label"></span></button></section>'}
+var WAVE='<svg class="wave" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300C180 190 330 380 560 290S900 90 1200 170V400H0z" fill="#fff" opacity=".07"/><path d="M0 350C240 240 420 400 700 310s330-150 500-120V400H0z" fill="#fff" opacity=".08"/></svg>';
+function live(){return '<section class="live">'+WAVE+'<div class="t"><span class="pill">Live</span><h2 class="n">'+RADIO+'</h2><p class="s" data-r="song"></p><button class="btn w" data-do="radio"><span data-r="icon"></span><span data-r="label"></span></button></div><div class="art"><span class="eq" aria-hidden="true">'+[42,74,55,100,66,88,48].map(function(h,i){return '<i style="height:'+h+'%;animation-delay:-'+(i*37%11)/10+'s"></i>'}).join('')+'</span><span data-r="cover"></span></div></section>'}
 
 /* ---------- Seiten ---------- */
 function home(){
@@ -75,11 +76,11 @@ function home(){
  if(all||f==='Musik'){h+=shelf('Alben',L.albums);if(L.singles.length)h+='<h2>Einzelne Titel</h2>'+rows(L.singles,all?5:0)+(all&&L.singles.length>5?'<button class="btn more" data-filter="Musik">Alle '+L.singles.length+' Titel zeigen</button>':'')}
  if(all||f==='Hörbücher')h+=shelf('Hörbücher',L.books);
  if((all||f==='Podcasts')&&L.podcasts.length)h+='<h2>Podcasts</h2>'+rows(L.podcasts);
- if(all)h+='<div class="app">'+ic('download')+'<span class="tx"><b>OneBerlinMusic als Android-App</b><span>Dort kannst du Musik herunterladen, ohne Internet hören und Widgets nutzen.</span></span><a class="btn p" href="'+esc(C.app)+'">Zur App</a></div>';
+ if(all)h+='<div class="app">'+WAVE+'<span class="tx"><b>Nimm OneBerlinMusic mit</b><span>In der Android-App kannst du Musik herunterladen, ohne Internet hören und Widgets nutzen.</span></span><a class="btn w" href="'+esc(C.app)+'">Zur App</a></div>';
  return h;
 }
 function album(a){
- return '<button class="ib" data-do="back" aria-label="Zurück" style="margin-left:-12px">'+ic('arrow_back')+'</button><div class="alb">'+cover(a.cover,a.name,a.kind==='Hörbuch'?'menu_book':'')+'<div class="tx"><h2>'+esc(a.name)+'</h2>'+(a.artist?'<p class="ar">'+esc(a.artist)+'</p>':'')+'<p class="me">'+esc([a.kind,a.year,a.tracks.length+' '+a.unit].filter(Boolean).join(' · '))+'</p><div class="acts"><button class="btn p" data-do="all">Abspielen</button>'+(a.kind!=='Hörbuch'&&a.tracks.length>1?'<button class="btn" data-do="mix">Zufällig</button>':'')+'</div></div></div>'+(a.text?'<p class="para" style="margin-top:18px">'+esc(a.text)+'</p>':'')+'<div style="margin-top:18px">'+rows(a.tracks,0,true,a.artist)+'</div>';
+ return '<button class="ib bk" data-do="back" aria-label="Zurück">'+ic('arrow_back')+'</button><div class="alb">'+cover(a.cover,a.name,a.kind==='Hörbuch'?'menu_book':'')+'<div class="tx"><h2>'+esc(a.name)+'</h2>'+(a.artist?'<p class="ar">'+esc(a.artist)+'</p>':'')+'<p class="me">'+esc([a.kind,a.year,a.tracks.length+' '+a.unit].filter(Boolean).join(' · '))+'</p><div class="acts"><button class="btn p" data-do="all">Abspielen</button>'+(a.kind!=='Hörbuch'&&a.tracks.length>1?'<button class="btn" data-do="mix">Zufällig</button>':'')+'</div></div></div>'+(a.text?'<p class="para" style="margin-top:18px">'+esc(a.text)+'</p>':'')+'<div style="margin-top:18px">'+rows(a.tracks,0,true,a.artist)+'</div>';
 }
 function results(){
  var q=V.q.trim().toLowerCase();
@@ -93,19 +94,19 @@ function results(){
 function search(){return '<h2 class="big">Suche</h2><input class="q" type="search" placeholder="Titel, Album oder Künstler" aria-label="Titel, Album oder Künstler" value="'+esc(V.q)+'"><div class="out">'+results()+'</div>'}
 function days(d){var n=['Mo','Di','Mi','Do','Fr','Sa','So'];return d.length===7?'täglich':d.slice().sort().map(function(x){return n[x-1]}).join(', ')}
 function radio(){
- var h='<h2 class="big">Radio</h2>'+live(),d=new Date(),day=(d.getDay()+6)%7+1,m=d.getHours()*60+d.getMinutes();
+ var h=live(),d=new Date(),day=(d.getDay()+6)%7+1,m=d.getHours()*60+d.getMinutes();
  function min(t){t=String(t).split(':');return +t[0]*60+(+t[1]||0)}
  if(slots.length)h+='<h2>Sendungen auf '+RADIO+'</h2>'+slots.slice().sort(function(a,b){return min(a.start)-min(b.start)}).map(function(s){var on=s.days.indexOf(day)>-1&&m>=min(s.start)&&m<min(s.end);
   return '<div class="slot"><b>'+esc(txt(s.title))+'</b><span'+(on?' class="now"':'')+'>'+esc(days(s.days)+' · '+s.start+' bis '+s.end+' Uhr'+(s.host?' · mit '+txt(s.host):'')+(on?' · läuft gerade':''))+'</span></div>'}).join('');
  if(stations.length)h+='<h2>Weitere Sender aus Berlin</h2><div class="stns">'+stations.map(function(s,i){return '<button class="stn" data-station="'+i+'">'+logo(s)+'<span class="tx"><b>'+esc(s.name)+'</b><span>'+esc(s.desc||'')+'</span></span>'+ic('play_arrow')+'</button>'}).join('')+'</div>';
  return h;
 }
-function draw(top){
+function draw(top){root.setAttribute('data-view',V.tab);
  voteBox.appendChild(voteEl);lists=[];
  main.innerHTML=V.album?album(V.album):V.tab==='home'?home():V.tab==='search'?search():V.tab==='radio'?radio():'<h2 class="big">Du bestimmst mit</h2><div class="kbvote"></div>';
  if(V.tab==='vote'&&!V.album)main.querySelector(".kbvote").appendChild(voteEl);
  root.querySelectorAll('[data-tab]').forEach(function(b){var on=b.getAttribute('data-tab')===V.tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(top===true){var y=root.getBoundingClientRect().top;if(y<0)window.scrollTo(0,window.pageYOffset+y-8)}
+ if(top===true)window.scrollTo(0,0);
  sync();
 }
 
@@ -125,19 +126,20 @@ function text(el,t){if(el&&el.textContent!==t)el.textContent=t}
 function pic(i){return P.mode==='station'?logo(P.station):cover(i.cover,i.title,P.mode==='radio'?'radio':'')}
 function sync(){
  var t=cur(),i=info(),play=on(),r=P.mode==='radio',m=meta();
- root.querySelectorAll('.live').forEach(function(c){
+ root.classList.toggle('plays',r&&play&&!P.wait);root.querySelectorAll('.live').forEach(function(c){
   text(c.querySelector('[data-r=song]'),r&&play&&P.status?P.status:m.title?txt(m.title)+(m.artist?' · '+txt(m.artist):''):'Musik von OneBerlinRecords');
   set(c.querySelector('[data-r=cover]'),cover(https(m.cover)||C.radioLogo,RADIO,'radio'));
   set(c.querySelector('[data-r=icon]'),ic(r&&play?'pause':'play_arrow'));text(c.querySelector('[data-r=label]'),r&&play?'Pause':'Live hören')});
  root.querySelectorAll('.trk').forEach(function(b){var o=!!t&&b.getAttribute('data-id')===String(t.id);b.classList.toggle('on',o);icon(b,o&&play);if(o)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
  root.querySelectorAll('.stn').forEach(function(b){var s=stations[+b.getAttribute('data-station')],o=P.mode==='station'&&P.station===s;b.classList.toggle('on',o);icon(b,o&&play);text(b.querySelector('.tx span'),o&&P.status?P.status:s.desc||'')});
- mini.hidden=!P.mode;if(!P.mode){if(!full.hidden)hideFull();return}
+ root.querySelectorAll('.pl').forEach(function(b){var o=P.mode==='music'&&lists[+b.getAttribute('data-play')].tracks===P.queue;b.classList.toggle('on',o);icon(b,o&&play)});
+ mini.hidden=!P.mode;root.classList.toggle('has',!!P.mode);if(!P.mode){if(!full.hidden)hideFull();return}
  set(mini.querySelector('[data-r=pic]'),pic(i));text(mini.querySelector('[data-r=title]'),i.title);text(mini.querySelector('[data-r=sub]'),P.status||i.sub);
  root.querySelectorAll('[data-do=toggle]').forEach(function(b){set(b,ic(play?'pause':'play_arrow'));b.setAttribute('aria-label',play?'Pause':'Weiterspielen')});
  set(full.querySelector('.pic'),pic(i));text(full.querySelector('.bar p'),i.from);text(full.querySelector('h2'),i.title);text(full.querySelector('.ar'),i.sub);text(full.querySelector('.st'),P.status);
- full.querySelectorAll('.mu').forEach(function(e){e.hidden=!t});full.querySelector('.pill').hidden=!!t;
- var s=full.querySelector('[data-do=shuffle]'),q=full.querySelector('[data-do=repeat]');
- s.classList.toggle('on',P.shuffle);s.setAttribute('aria-pressed',P.shuffle);q.classList.toggle('on',P.repeat>0);set(q,ic(P.repeat===2?'repeat_one':'repeat'));q.setAttribute('aria-label',['Wiederholen aus','Alle wiederholen','Diesen Titel wiederholen'][P.repeat]);
+ root.querySelectorAll('.mu').forEach(function(e){e.hidden=!t});full.querySelector('.pill').hidden=!!t;
+ [mini,full].forEach(function(w){var s=w.querySelector('[data-do=shuffle]'),q=w.querySelector('[data-do=repeat]');
+ s.classList.toggle('on',P.shuffle);s.setAttribute('aria-pressed',P.shuffle);q.classList.toggle('on',P.repeat>0);set(q,ic(P.repeat===2?'repeat_one':'repeat'));q.setAttribute('aria-label',['Wiederholen aus','Alle wiederholen','Diesen Titel wiederholen'][P.repeat])});
  var n=r&&now&&(now.next||[]).filter(function(x){return x.meta&&x.meta.title})[0];
  text(full.querySelector('.nx'),n?'Danach: '+[txt(n.meta.title),txt(n.meta.artist)].filter(Boolean).join(', '):'');
  time();
@@ -148,12 +150,12 @@ function sync(){
 }
 function icon(b,p){var s=b.lastElementChild,n=p?'pause':'play_arrow';if(b._i!==n){b._i=n;s.outerHTML=ic(n)}}
 function clock(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
-var drag=false;
+var drag=false;function fill(r){r.style.setProperty('--f',r.value/10+'%')}
 function time(){
  var d=audio.duration,ok=P.mode==='music'&&isFinite(d)&&d>0,f=ok?audio.currentTime/d:0;
- mini.querySelector('.ln').style.width=f*100+'%';if(full.hidden)return;
- var r=full.querySelector('input');if(!drag){r.value=Math.round(f*1000);text(full.querySelector('[data-r=pos]'),clock(ok?audio.currentTime:0))}
- r.setAttribute('aria-valuetext',clock(audio.currentTime)+' von '+clock(ok?d:0));text(full.querySelector('[data-r=dur]'),ok?clock(d):'');
+ mini.querySelector('.ln').style.width=f*100+'%';
+ [mini,full].forEach(function(w){if(w.hidden)return;var r=w.querySelector('.sk');if(!drag){r.value=Math.round(f*1000);fill(r);text(w.querySelector('[data-r=pos]'),clock(ok?audio.currentTime:0))}
+ r.setAttribute('aria-valuetext',clock(audio.currentTime)+' von '+clock(ok?d:0));text(w.querySelector('[data-r=dur]'),ok?clock(d):'')});
 }
 
 /* ---------- Wiedergabe ---------- */
@@ -225,7 +227,8 @@ window.addEventListener('popstate',function(e){
 function closeFull(){if(history.state&&history.state.kb==='full')history.back();else hideFull()}
 root.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||!root.contains(b))return;var d=b.dataset;
- if(d.tab){V.tab=d.tab;V.album=null;draw(true);return}
+ if(d.tab){V.tab=d.tab;V.album=null;draw(true);if(d.tab==='search')main.querySelector('.q').focus({preventScroll:true});return}
+ if(d.play){var a=lists[+d.play];if(P.queue===a.tracks&&P.mode==='music')toggle();else playList(a.tracks,0);return}
  if(d.filter){V.filter=d.filter;draw();return}
  if(d.genre){V.q=d.genre;draw();return}
  if(d.album){V.album=lists[+d.album];push('album');draw(true);return}
@@ -245,9 +248,9 @@ root.addEventListener('click',function(e){
 });
 root.addEventListener('input',function(e){
  if(e.target.classList.contains('q')){V.q=e.target.value;lists=[];main.querySelector('.out').innerHTML=results();sync()}
- if(e.target.type==='range'&&full.contains(e.target)&&isFinite(audio.duration)){drag=true;text(full.querySelector('[data-r=pos]'),clock(audio.duration*e.target.value/1000))}
+ if(e.target.classList.contains('sk')&&isFinite(audio.duration)){drag=true;fill(e.target);text(e.target.parentNode.querySelector('[data-r=pos]'),clock(audio.duration*e.target.value/1000))}
 });
-root.addEventListener('change',function(e){if(e.target.type==='range'&&full.contains(e.target)){if(isFinite(audio.duration))audio.currentTime=audio.duration*e.target.value/1000;drag=false}});
+root.addEventListener('change',function(e){if(e.target.classList.contains('sk')){if(isFinite(audio.duration))audio.currentTime=audio.duration*e.target.value/1000;drag=false}});
 document.addEventListener('keydown',function(e){
  if(full.hidden)return;
  if(e.key==='Escape')closeFull();
