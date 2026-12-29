@@ -1,0 +1,560 @@
+12:49:52.809  8356  8356 I AndroidRuntime: Using default boot image
+12-29 12:49:52.809  8356  8356 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:49:52.892  8356  8356 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:49:53.927  8356  8356 D AndroidRuntime: Shutting down VM
+12-29 12:49:54.860  8376  8376 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:49:54.863  8376  8376 I AndroidRuntime: Using default boot image
+12-29 12:49:54.863  8376  8376 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:49:54.946  8376  8376 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:49:55.983  8376  8376 D AndroidRuntime: Shutting down VM
+12-29 12:49:57.984  8402  8402 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:49:57.987  8402  8402 I AndroidRuntime: Using default boot image
+12-29 12:49:57.988  8402  8402 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:49:58.063  8402  8402 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:49:59.115  8402  8402 D AndroidRuntime: Shutting down VM
+12-29 12:50:01.151  8426  8426 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:50:01.156  8426  8426 I AndroidRuntime: Using default boot image
+12-29 12:50:01.156  8426  8426 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:50:01.232  8426  8426 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:50:02.273  8426  8426 D AndroidRuntime: Shutting down VM
+12-29 12:50:04.316  8451  8451 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:50:04.318  8451  8451 I AndroidRuntime: Using default boot image
+12-29 12:50:04.318  8451  8451 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:50:04.400  8451  8451 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:50:05.442  8451  8451 D AndroidRuntime: Shutting down VM
+12-29 12:50:07.386  8482  8482 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:50:07.389  8482  8482 I AndroidRuntime: Using default boot image
+12-29 12:50:07.389  8482  8482 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:50:07.465  8482  8482 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:50:08.506  8482  8482 D AndroidRuntime: Shutting down VM
+12-29 12:50:10.436  8506  8506 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:50:10.439  8506  8506 I AndroidRuntime: Using default boot image
+12-29 12:50:10.439  8506  8506 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:50:10.521  8506  8506 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:50:11.562  8506  8506 D AndroidRuntime: Shutting down VM
+12-29 12:50:13.294  8532  8532 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:50:13.297  8532  8532 I AndroidRuntime: Using default boot image
+12-29 12:50:13.297  8532  8532 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:50:13.379  8532  8532 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:50:14.416  8532  8532 D AndroidRuntime: Shutting down VM
+12-29 12:50:15.287  8310  8310 I ExoPlayerImpl: Init 29a7b09 [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 36]
+12-29 12:50:15.331   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:50:19.354   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:50:22.630  8650  8650 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:50:22.633  8650  8650 I AndroidRuntime: Using default boot image
+12-29 12:50:22.633  8650  8650 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:50:22.705  8650  8650 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:50:23.734  8650  8650 D AndroidRuntime: Shutting down VM
+12-29 12:50:25.451  8677  8677 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:50:25.453  8677  8677 I AndroidRuntime: Using default boot image
+12-29 12:50:25.453  8677  8677 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:50:25.530  8677  8677 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:50:26.553  8677  8677 D AndroidRuntime: Shutting down VM
+12-29 12:50:27.417  8603  8603 I ExoPlayerImpl: Init 934f999 [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 36]
+12-29 12:50:28.659   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:52:15.547  8826  8826 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:52:15.550  8826  8826 I AndroidRuntime: Using default boot image
+12-29 12:52:15.550  8826  8826 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:52:15.627  8826  8826 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:52:16.666  8826  8826 D AndroidRuntime: Shutting down VM
+12-29 12:52:22.663   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:52:30.696   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:52:41.411   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:52:45.208  8988  8988 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:52:45.211  8988  8988 I AndroidRuntime: Using default boot image
+12-29 12:52:45.211  8988  8988 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:52:45.289  8988  8988 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:52:46.321  8988  8988 D AndroidRuntime: Shutting down VM
+12-29 12:52:48.044  9015  9015 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:52:48.047  9015  9015 I AndroidRuntime: Using default boot image
+12-29 12:52:48.047  9015  9015 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:52:48.127  9015  9015 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:52:49.152  9015  9015 D AndroidRuntime: Shutting down VM
+12-29 12:52:50.052  9034  9034 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:52:50.055  9034  9034 I AndroidRuntime: Using default boot image
+12-29 12:52:50.055  9034  9034 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:52:50.130  9034  9034 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:52:51.153  9034  9034 D AndroidRuntime: Shutting down VM
+12-29 12:52:53.138  9057  9057 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:52:53.141  9057  9057 I AndroidRuntime: Using default boot image
+12-29 12:52:53.141  9057  9057 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:52:53.215  9057  9057 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:52:54.257  9057  9057 D AndroidRuntime: Shutting down VM
+12-29 12:52:55.116  8944  8944 I ExoPlayerImpl: Init 1f4e15b [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 36]
+12-29 12:52:55.146   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:01.123  9134  9134 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:01.126  9134  9134 I AndroidRuntime: Using default boot image
+12-29 12:53:01.126  9134  9134 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:01.205  9134  9134 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:02.240  9134  9134 D AndroidRuntime: Shutting down VM
+12-29 12:53:03.116   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:03.139   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:08.113  9194  9194 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:08.115  9194  9194 I AndroidRuntime: Using default boot image
+12-29 12:53:08.115  9194  9194 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:08.192  9194  9194 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:09.236  9194  9194 D AndroidRuntime: Shutting down VM
+12-29 12:53:10.099   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:10.120   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:15.092  9253  9253 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:15.095  9253  9253 I AndroidRuntime: Using default boot image
+12-29 12:53:15.095  9253  9253 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:15.173  9253  9253 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:16.217  9253  9253 D AndroidRuntime: Shutting down VM
+12-29 12:53:18.260  9278  9278 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:18.263  9278  9278 I AndroidRuntime: Using default boot image
+12-29 12:53:18.263  9278  9278 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:18.345  9278  9278 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:19.398  9278  9278 D AndroidRuntime: Shutting down VM
+12-29 12:53:20.266   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:20.296   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:25.499  9341  9341 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:25.502  9341  9341 I AndroidRuntime: Using default boot image
+12-29 12:53:25.502  9341  9341 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:25.581  9341  9341 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:26.610  9341  9341 D AndroidRuntime: Shutting down VM
+12-29 12:53:27.482   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:27.505   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:34.503  9412  9412 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:34.505  9412  9412 I AndroidRuntime: Using default boot image
+12-29 12:53:34.505  9412  9412 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:34.583  9412  9412 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:35.635  9412  9412 D AndroidRuntime: Shutting down VM
+12-29 12:53:36.516   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:36.544   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:43.550  9498  9498 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:43.553  9498  9498 I AndroidRuntime: Using default boot image
+12-29 12:53:43.553  9498  9498 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:43.630  9498  9498 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:44.674  9498  9498 D AndroidRuntime: Shutting down VM
+12-29 12:53:46.646  9522  9522 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:46.649  9522  9522 I AndroidRuntime: Using default boot image
+12-29 12:53:46.649  9522  9522 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:46.728  9522  9522 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:47.798  9522  9522 D AndroidRuntime: Shutting down VM
+12-29 12:53:48.666   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:48.678   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:54.668  9590  9590 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:53:54.670  9590  9590 I AndroidRuntime: Using default boot image
+12-29 12:53:54.671  9590  9590 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:53:54.765  9590  9590 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:53:55.826  9590  9590 D AndroidRuntime: Shutting down VM
+12-29 12:53:56.698   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:53:56.730   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:54:02.722  9656  9656 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:02.725  9656  9656 I AndroidRuntime: Using default boot image
+12-29 12:54:02.725  9656  9656 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:02.806  9656  9656 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:03.867  9656  9656 D AndroidRuntime: Shutting down VM
+12-29 12:54:05.823  9682  9682 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:05.825  9682  9682 I AndroidRuntime: Using default boot image
+12-29 12:54:05.825  9682  9682 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:05.902  9682  9682 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:06.941  9682  9682 D AndroidRuntime: Shutting down VM
+12-29 12:54:07.816   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:54:07.832   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:54:13.824  9749  9749 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:13.827  9749  9749 I AndroidRuntime: Using default boot image
+12-29 12:54:13.827  9749  9749 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:13.910  9749  9749 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:14.956  9749  9749 D AndroidRuntime: Shutting down VM
+12-29 12:54:15.815   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:54:15.874   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:54:21.051  9843  9843 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:21.054  9843  9843 I AndroidRuntime: Using default boot image
+12-29 12:54:21.054  9843  9843 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:21.134  9843  9843 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:22.181  9843  9843 D AndroidRuntime: Shutting down VM
+12-29 12:54:26.589   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:54:29.902  9937  9937 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:29.905  9937  9937 I AndroidRuntime: Using default boot image
+12-29 12:54:29.905  9937  9937 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:29.981  9937  9937 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:31.017  9937  9937 D AndroidRuntime: Shutting down VM
+12-29 12:54:34.993  9975  9975 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:34.996  9975  9975 I AndroidRuntime: Using default boot image
+12-29 12:54:34.996  9975  9975 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:35.071  9975  9975 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:36.119  9975  9975 D AndroidRuntime: Shutting down VM
+12-29 12:54:39.049 10056 10056 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:39.052 10056 10056 I AndroidRuntime: Using default boot image
+12-29 12:54:39.052 10056 10056 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:39.187 10056 10056 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:40.232 10056 10056 D AndroidRuntime: Shutting down VM
+12-29 12:54:45.694 10141 10141 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:45.697 10141 10141 I AndroidRuntime: Using default boot image
+12-29 12:54:45.697 10141 10141 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:45.773 10141 10141 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:46.808 10141 10141 D AndroidRuntime: Shutting down VM
+12-29 12:54:55.159 10233 10233 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:55.162 10233 10233 I AndroidRuntime: Using default boot image
+12-29 12:54:55.162 10233 10233 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:55.240 10233 10233 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:56.277 10233 10233 D AndroidRuntime: Shutting down VM
+12-29 12:54:57.196 10252 10252 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:54:57.198 10252 10252 I AndroidRuntime: Using default boot image
+12-29 12:54:57.198 10252 10252 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:54:57.276 10252 10252 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:54:58.306 10252 10252 D AndroidRuntime: Shutting down VM
+12-29 12:55:00.311 10276 10276 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:00.314 10276 10276 I AndroidRuntime: Using default boot image
+12-29 12:55:00.314 10276 10276 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:00.392 10276 10276 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:01.440 10276 10276 D AndroidRuntime: Shutting down VM
+12-29 12:55:02.300 10195 10195 I ExoPlayerImpl: Init c8713e1 [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 36]
+12-29 12:55:02.334   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:55:03.164 10310 10310 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:03.166 10310 10310 I AndroidRuntime: Using default boot image
+12-29 12:55:03.166 10310 10310 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:03.246 10310 10310 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:04.299 10310 10310 D AndroidRuntime: Shutting down VM
+12-29 12:55:05.905 10330 10330 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:05.907 10330 10330 I AndroidRuntime: Using default boot image
+12-29 12:55:05.907 10330 10330 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:05.984 10330 10330 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:07.025 10330 10330 D AndroidRuntime: Shutting down VM
+12-29 12:55:08.622 10350 10350 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:08.624 10350 10350 I AndroidRuntime: Using default boot image
+12-29 12:55:08.624 10350 10350 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:08.699 10350 10350 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:09.752 10350 10350 D AndroidRuntime: Shutting down VM
+12-29 12:55:11.364 10369 10369 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:11.367 10369 10369 I AndroidRuntime: Using default boot image
+12-29 12:55:11.367 10369 10369 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:11.443 10369 10369 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:12.484 10369 10369 D AndroidRuntime: Shutting down VM
+12-29 12:55:14.086 10389 10389 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:14.088 10389 10389 I AndroidRuntime: Using default boot image
+12-29 12:55:14.088 10389 10389 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:14.159 10389 10389 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:15.200 10389 10389 D AndroidRuntime: Shutting down VM
+12-29 12:55:16.796 10408 10408 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:16.798 10408 10408 I AndroidRuntime: Using default boot image
+12-29 12:55:16.798 10408 10408 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:16.872 10408 10408 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:17.350 10195 10301 E ExoPlayerImplInternal: Playback error
+12-29 12:55:17.350 10195 10301 E ExoPlayerImplInternal:   UnknownHostException (no network)
+12-29 12:55:17.351   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:55:17.352 10195 10195 W OneBerlinMusic: Wiedergabe: ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+12-29 12:55:17.363   635  1158 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10224 in package de.onemultimedia.onestream
+12-29 12:55:18.476 10408 10408 D AndroidRuntime: Shutting down VM
+12-29 12:55:31.841 10485 10485 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:31.844 10485 10485 I AndroidRuntime: Using default boot image
+12-29 12:55:31.844 10485 10485 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:31.918 10485 10485 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:32.960 10485 10485 D AndroidRuntime: Shutting down VM
+12-29 12:55:33.836   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:55:38.911   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:55:42.675 10616 10616 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:42.678 10616 10616 I AndroidRuntime: Using default boot image
+12-29 12:55:42.678 10616 10616 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:42.752 10616 10616 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:43.789 10616 10616 D AndroidRuntime: Shutting down VM
+12-29 12:55:49.687 10635 10635 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:49.690 10635 10635 I AndroidRuntime: Using default boot image
+12-29 12:55:49.690 10635 10635 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:49.764 10635 10635 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:50.797 10635 10635 D AndroidRuntime: Shutting down VM
+12-29 12:55:52.847 10661 10661 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:52.849 10661 10661 I AndroidRuntime: Using default boot image
+12-29 12:55:52.849 10661 10661 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:52.922 10661 10661 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:53.970 10661 10661 D AndroidRuntime: Shutting down VM
+12-29 12:55:55.688 10687 10687 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:55:55.691 10687 10687 I AndroidRuntime: Using default boot image
+12-29 12:55:55.691 10687 10687 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:55:55.769 10687 10687 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:55:56.800 10687 10687 D AndroidRuntime: Shutting down VM
+12-29 12:56:00.913 10717 10717 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:00.917 10717 10717 I AndroidRuntime: Using default boot image
+12-29 12:56:00.917 10717 10717 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:01.138 10717 10717 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:06.390 10717 10717 D AndroidRuntime: Shutting down VM
+12-29 12:56:15.495 10802 10802 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:15.498 10802 10802 I AndroidRuntime: Using default boot image
+12-29 12:56:15.498 10802 10802 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:15.576 10802 10802 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:16.624 10802 10802 D AndroidRuntime: Shutting down VM
+12-29 12:56:17.948 10826 10826 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:17.954 10826 10826 I AndroidRuntime: Using default boot image
+12-29 12:56:17.954 10826 10826 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:18.095 10826 10826 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:19.127 10826 10826 D AndroidRuntime: Shutting down VM
+12-29 12:56:20.861 10852 10852 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:20.863 10852 10852 I AndroidRuntime: Using default boot image
+12-29 12:56:20.864 10852 10852 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:20.938 10852 10852 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:21.993 10852 10852 D AndroidRuntime: Shutting down VM
+12-29 12:56:23.164 10875 10875 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:23.166 10875 10875 I AndroidRuntime: Using default boot image
+12-29 12:56:23.166 10875 10875 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:23.243 10875 10875 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:24.279 10875 10875 D AndroidRuntime: Shutting down VM
+12-29 12:56:25.148 10763 10763 I ExoPlayerImpl: Init c134d0a [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 36]
+12-29 12:56:25.189   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:56:29.129 10939 10939 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:29.132 10939 10939 I AndroidRuntime: Using default boot image
+12-29 12:56:29.132 10939 10939 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:29.225 10939 10939 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:30.263 10939 10939 D AndroidRuntime: Shutting down VM
+12-29 12:56:52.148 11054 11054 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:52.150 11054 11054 I AndroidRuntime: Using default boot image
+12-29 12:56:52.150 11054 11054 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:52.226 11054 11054 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:53.290 11054 11054 D AndroidRuntime: Shutting down VM
+12-29 12:56:55.331 11078 11078 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:55.334 11078 11078 I AndroidRuntime: Using default boot image
+12-29 12:56:55.334 11078 11078 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:55.409 11078 11078 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:56.448 11078 11078 D AndroidRuntime: Shutting down VM
+12-29 12:56:58.388 11103 11103 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:56:58.391 11103 11103 I AndroidRuntime: Using default boot image
+12-29 12:56:58.391 11103 11103 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:56:58.469 11103 11103 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:56:59.519 11103 11103 D AndroidRuntime: Shutting down VM
+12-29 12:57:01.238 11129 11129 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:01.241 11129 11129 I AndroidRuntime: Using default boot image
+12-29 12:57:01.241 11129 11129 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:01.318 11129 11129 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:02.357 11129 11129 D AndroidRuntime: Shutting down VM
+12-29 12:57:04.097 11152 11152 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:04.100 11152 11152 I AndroidRuntime: Using default boot image
+12-29 12:57:04.100 11152 11152 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:04.175 11152 11152 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:05.201 11152 11152 D AndroidRuntime: Shutting down VM
+12-29 12:57:12.223 11194 11194 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:12.226 11194 11194 I AndroidRuntime: Using default boot image
+12-29 12:57:12.226 11194 11194 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:12.302 11194 11194 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:13.323 11194 11194 D AndroidRuntime: Shutting down VM
+12-29 12:57:14.185   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:57:18.891 11280 11280 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:18.893 11280 11280 I AndroidRuntime: Using default boot image
+12-29 12:57:18.893 11280 11280 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:18.967 11280 11280 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:20.001 11280 11280 D AndroidRuntime: Shutting down VM
+12-29 12:57:21.723 11304 11304 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:21.725 11304 11304 I AndroidRuntime: Using default boot image
+12-29 12:57:21.726 11304 11304 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:21.801 11304 11304 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:22.830 11304 11304 D AndroidRuntime: Shutting down VM
+12-29 12:57:24.591 11328 11328 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:24.593 11328 11328 I AndroidRuntime: Using default boot image
+12-29 12:57:24.594 11328 11328 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:24.671 11328 11328 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:25.829 11328 11328 D AndroidRuntime: Shutting down VM
+12-29 12:57:27.591 11352 11352 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:27.595 11352 11352 I AndroidRuntime: Using default boot image
+12-29 12:57:27.595 11352 11352 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:27.680 11352 11352 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:28.931 11352 11352 D AndroidRuntime: Shutting down VM
+12-29 12:57:29.844 11370 11370 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:29.847 11370 11370 I AndroidRuntime: Using default boot image
+12-29 12:57:29.847 11370 11370 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:29.924 11370 11370 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:30.951 11370 11370 D AndroidRuntime: Shutting down VM
+12-29 12:57:45.564 11467 11467 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:45.568 11467 11467 I AndroidRuntime: Using default boot image
+12-29 12:57:45.568 11467 11467 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:45.641 11467 11467 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:46.668 11467 11467 D AndroidRuntime: Shutting down VM
+12-29 12:57:48.392 11494 11494 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:48.395 11494 11494 I AndroidRuntime: Using default boot image
+12-29 12:57:48.395 11494 11494 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:48.473 11494 11494 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:49.504 11494 11494 D AndroidRuntime: Shutting down VM
+12-29 12:57:51.263 11519 11519 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:51.267 11519 11519 I AndroidRuntime: Using default boot image
+12-29 12:57:51.267 11519 11519 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:51.348 11519 11519 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:52.578 11519 11519 D AndroidRuntime: Shutting down VM
+12-29 12:57:54.310 11545 11545 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:54.313 11545 11545 I AndroidRuntime: Using default boot image
+12-29 12:57:54.313 11545 11545 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:54.394 11545 11545 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:55.548 11545 11545 D AndroidRuntime: Shutting down VM
+12-29 12:57:56.535 11566 11566 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:57:56.538 11566 11566 I AndroidRuntime: Using default boot image
+12-29 12:57:56.538 11566 11566 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:57:56.617 11566 11566 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:57:57.636 11566 11566 D AndroidRuntime: Shutting down VM
+12-29 12:58:12.681 11648 11648 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:58:12.684 11648 11648 I AndroidRuntime: Using default boot image
+12-29 12:58:12.684 11648 11648 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:58:12.759 11648 11648 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:58:13.785 11648 11648 D AndroidRuntime: Shutting down VM
+12-29 12:58:16.533 11675 11675 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:58:16.535 11675 11675 I AndroidRuntime: Using default boot image
+12-29 12:58:16.535 11675 11675 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:58:16.611 11675 11675 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:58:17.640 11675 11675 D AndroidRuntime: Shutting down VM
+12-29 12:58:19.181 11698 11698 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:58:19.184 11698 11698 I AndroidRuntime: Using default boot image
+12-29 12:58:19.184 11698 11698 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:58:19.261 11698 11698 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:58:20.284 11698 11698 D AndroidRuntime: Shutting down VM
+12-29 12:58:21.171 11720 11720 I ExoPlayerImpl: Init 2077f69 [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 36]
+12-29 12:58:23.437   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:58:52.000 11839 11839 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:58:52.003 11839 11839 I AndroidRuntime: Using default boot image
+12-29 12:58:52.003 11839 11839 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:58:52.115 11839 11839 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:58:53.151 11839 11839 D AndroidRuntime: Shutting down VM
+12-29 12:58:54.005   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:59:01.379 11896 11896 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:59:01.382 11896 11896 I AndroidRuntime: Using default boot image
+12-29 12:59:01.382 11896 11896 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:59:01.458 11896 11896 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:59:02.489 11896 11896 D AndroidRuntime: Shutting down VM
+12-29 12:59:04.213 11922 11922 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:59:04.215 11922 11922 I AndroidRuntime: Using default boot image
+12-29 12:59:04.215 11922 11922 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:59:04.290 11922 11922 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:59:05.320 11922 11922 D AndroidRuntime: Shutting down VM
+12-29 12:59:09.219 11941 11941 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:59:09.221 11941 11941 I AndroidRuntime: Using default boot image
+12-29 12:59:09.221 11941 11941 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:59:09.298 11941 11941 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:59:10.329 11941 11941 D AndroidRuntime: Shutting down VM
+12-29 12:59:12.363 11965 11965 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:59:12.366 11965 11965 I AndroidRuntime: Using default boot image
+12-29 12:59:12.366 11965 11965 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:59:12.443 11965 11965 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:59:13.479 11965 11965 D AndroidRuntime: Shutting down VM
+12-29 12:59:15.201 11991 11991 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:59:15.203 11991 11991 I AndroidRuntime: Using default boot image
+12-29 12:59:15.203 11991 11991 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:59:15.284 11991 11991 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:59:16.318 11991 11991 D AndroidRuntime: Shutting down VM
+12-29 12:59:17.274   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:59:33.831 12060 12060 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:59:33.834 12060 12060 I AndroidRuntime: Using default boot image
+12-29 12:59:33.834 12060 12060 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:59:33.913 12060 12060 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:59:34.951 12060 12060 D AndroidRuntime: Shutting down VM
+12-29 12:59:48.735 12107 12107 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:59:48.738 12107 12107 I AndroidRuntime: Using default boot image
+12-29 12:59:48.738 12107 12107 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:59:48.821 12107 12107 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:59:49.857 12107 12107 D AndroidRuntime: Shutting down VM
+12-29 12:59:50.720   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 12:59:53.590 11720 11720 I ExoPlayerImpl: Release 2077f69 [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 36] [media3.common, media3.exoplayer, media3.decoder, media3.session, media3.datasource, media3.extractor]
+12-29 12:59:56.833 12164 12164 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 12:59:56.836 12164 12164 I AndroidRuntime: Using default boot image
+12-29 12:59:56.836 12164 12164 I AndroidRuntime: Leaving lock profiling enabled
+12-29 12:59:56.937 12164 12164 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 12:59:57.970 12164 12164 D AndroidRuntime: Shutting down VM
+12-29 12:59:58.851 12185 12185 I ExoPlayerImpl: Init 2077f69 [AndroidXMedia3/1.4.1] [emu64xa, sdk_gphone64_x86_64, Google, 36]
+12-29 12:59:58.882   635   912 D WifiLockManager: addLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 13:00:04.530 12280 12280 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:04.533 12280 12280 I AndroidRuntime: Using default boot image
+12-29 13:00:04.533 12280 12280 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:04.615 12280 12280 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:05.666 12280 12280 D AndroidRuntime: Shutting down VM
+12-29 13:00:06.526   635   912 D WifiLockManager: releaseLock: WifiLock{ExoPlayer:WifiLockManager type=4 uid=1000 workSource=WorkSource{10224 de.onemultimedia.onestream}}
+12-29 13:00:08.792  1311  1344 D AlphabeticIndexCompat: computeSectionName: cs: OneBerlinMusic sectionName: O
+12-29 13:00:08.883  1311  1344 D AlphabeticIndexCompat: computeSectionName: cs: OneBerlinMusic sectionName: O
+12-29 13:00:08.941  1311  1344 D AlphabeticIndexCompat: computeSectionName: cs: OneBerlinMusic sectionName: O
+12-29 13:00:08.942  1311  1311 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: O with appInfoTitle: OneBerlinMusic
+12-29 13:00:08.942  1311  1311 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: O with appInfoTitle: OneBerlinMusic
+12-29 13:00:09.029   635  1297 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10140; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { xflg=0x4 cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; allowWiu:58; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-29 13:00:09.032   635  1297 W ForegroundServiceTypeLoggerModule: Foreground service start for UID: 10140 does not have any types
+12-29 13:00:09.041   635  1215 W ForegroundServiceTypeLoggerModule: FGS stop call for: 10140 has no types!
+12-29 13:00:09.042  1311  1344 D AlphabeticIndexCompat: computeSectionName: cs: OneBerlinMusic sectionName: O
+12-29 13:00:09.078  1311  1344 D AlphabeticIndexCompat: computeSectionName: cs: OneBerlinMusic sectionName: O
+12-29 13:00:09.079  1311  1311 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: O with appInfoTitle: OneBerlinMusic
+12-29 13:00:09.080  1311  1311 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: O with appInfoTitle: OneBerlinMusic
+12-29 13:00:18.030 12449 12449 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:18.033 12449 12449 I AndroidRuntime: Using default boot image
+12-29 13:00:18.033 12449 12449 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:18.108 12449 12449 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:19.137 12449 12449 D AndroidRuntime: Shutting down VM
+12-29 13:00:21.118 12482 12482 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:21.120 12482 12482 I AndroidRuntime: Using default boot image
+12-29 13:00:21.120 12482 12482 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:21.201 12482 12482 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:22.233 12482 12482 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@5176c; boundsInParent: Rect(0, 0 - 970, 46); boundsInScreen: Rect(55, 2274 - 1025, 2087); boundsInWindow: Rect(55, 2274 - 1025, 2087); packageName: de.onemultimedia.onestream; className: android.widget.TextView; text: OneBerlinMusic 1.9.0 · früher Klangblick; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-29 13:00:22.235 12482 12482 D AndroidRuntime: Shutting down VM
+12-29 13:00:25.489 12565 12565 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:25.492 12565 12565 I AndroidRuntime: Using default boot image
+12-29 13:00:25.492 12565 12565 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:25.567 12565 12565 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:26.891 12565 12565 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@51776; boundsInParent: Rect(0, 0 - 970, 46); boundsInScreen: Rect(55, 2321 - 1025, 2087); boundsInWindow: Rect(55, 2321 - 1025, 2087); packageName: de.onemultimedia.onestream; className: android.widget.TextView; text: OneBerlinMusic 1.9.0 · früher Klangblick; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-29 13:00:26.896 12565 12565 D AndroidRuntime: Shutting down VM
+12-29 13:00:27.833 12586 12586 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:27.836 12586 12586 I AndroidRuntime: Using default boot image
+12-29 13:00:27.836 12586 12586 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:27.914 12586 12586 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:28.932 12586 12586 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@51782; boundsInParent: Rect(0, 0 - 970, 46); boundsInScreen: Rect(55, 2321 - 1025, 2087); boundsInWindow: Rect(55, 2321 - 1025, 2087); packageName: de.onemultimedia.onestream; className: android.widget.TextView; text: OneBerlinMusic 1.9.0 · früher Klangblick; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-29 13:00:28.934 12586 12586 D AndroidRuntime: Shutting down VM
+12-29 13:00:32.660 12643 12643 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:32.666 12643 12643 I AndroidRuntime: Using default boot image
+12-29 13:00:32.666 12643 12643 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:32.747 12643 12643 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:34.108 12643 12643 D AndroidRuntime: Shutting down VM
+12-29 13:00:40.593 12721 12721 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:40.596 12721 12721 I AndroidRuntime: Using default boot image
+12-29 13:00:40.596 12721 12721 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:40.674 12721 12721 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:41.709 12721 12721 D AndroidRuntime: Shutting down VM
+12-29 13:00:43.439 12747 12747 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:43.442 12747 12747 I AndroidRuntime: Using default boot image
+12-29 13:00:43.442 12747 12747 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:43.519 12747 12747 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:44.554 12747 12747 D AndroidRuntime: Shutting down VM
+12-29 13:00:45.466 12765 12765 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:45.470 12765 12765 I AndroidRuntime: Using default boot image
+12-29 13:00:45.470 12765 12765 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:45.552 12765 12765 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:46.581 12765 12765 D AndroidRuntime: Shutting down VM
+12-29 13:00:48.314 12789 12789 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:48.317 12789 12789 I AndroidRuntime: Using default boot image
+12-29 13:00:48.317 12789 12789 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:48.399 12789 12789 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:49.423 12789 12789 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@58fd3; boundsInParent: Rect(0, 0 - 970, 46); boundsInScreen: Rect(55, 2274 - 1025, 2087); boundsInWindow: Rect(55, 2274 - 1025, 2087); packageName: de.onemultimedia.onestream; className: android.widget.TextView; text: OneBerlinMusic 1.9.0 · früher Klangblick; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-29 13:00:49.427 12789 12789 D AndroidRuntime: Shutting down VM
+12-29 13:00:50.377 12807 12807 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:50.380 12807 12807 I AndroidRuntime: Using default boot image
+12-29 13:00:50.380 12807 12807 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:50.481 12807 12807 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:51.507 12807 12807 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@58fde; boundsInParent: Rect(0, 0 - 970, 46); boundsInScreen: Rect(55, 2274 - 1025, 2087); boundsInWindow: Rect(55, 2274 - 1025, 2087); packageName: de.onemultimedia.onestream; className: android.widget.TextView; text: OneBerlinMusic 1.9.0 · früher Klangblick; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-29 13:00:51.510 12807 12807 D AndroidRuntime: Shutting down VM
+12-29 13:00:57.994 12875 12875 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:00:57.996 12875 12875 I AndroidRuntime: Using default boot image
+12-29 13:00:57.996 12875 12875 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:00:58.076 12875 12875 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:00:59.105 12875 12875 D AndroidRuntime: Shutting down VM
+12-29 13:01:00.993 12907 12907 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:01:00.996 12907 12907 I AndroidRuntime: Using default boot image
+12-29 13:01:00.996 12907 12907 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:01:01.076 12907 12907 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:01:02.168 12907 12907 D AndroidRuntime: Shutting down VM
+12-29 13:01:03.082 12926 12926 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:01:03.085 12926 12926 I AndroidRuntime: Using default boot image
+12-29 13:01:03.085 12926 12926 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:01:03.163 12926 12926 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:01:04.218 12926 12926 D AndroidRuntime: Shutting down VM
+12-29 13:01:08.944 12962 12962 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:01:08.947 12962 12962 I AndroidRuntime: Using default boot image
+12-29 13:01:08.947 12962 12962 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:01:09.022 12962 12962 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:01:10.061 12962 12962 D AndroidRuntime: Shutting down VM
+12-29 13:01:14.497  1311  1344 D AlphabeticIndexCompat: computeSectionName: cs: OneBerlinMusic sectionName: O
+12-29 13:01:14.653  1311  1344 D AlphabeticIndexCompat: computeSectionName: cs: OneBerlinMusic sectionName: O
+12-29 13:01:14.657  1311  1311 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: O with appInfoTitle: OneBerlinMusic
+12-29 13:01:14.657  1311  1311 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: O with appInfoTitle: OneBerlinMusic
+12-29 13:01:25.871 13109 13109 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:01:25.874 13109 13109 I AndroidRuntime: Using default boot image
+12-29 13:01:25.874 13109 13109 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:01:25.950 13109 13109 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:01:26.984 13109 13109 D AndroidRuntime: Shutting down VM
+12-29 13:01:28.716 13135 13135 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:01:28.719 13135 13135 I AndroidRuntime: Using default boot image
+12-29 13:01:28.719 13135 13135 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:01:28.799 13135 13135 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:01:29.836 13135 13135 D AndroidRuntime: Shutting down VM
+12-29 13:01:31.765 13158 13158 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:01:31.768 13158 13158 I AndroidRuntime: Using default boot image
+12-29 13:01:31.768 13158 13158 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:01:31.847 13158 13158 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 13:01:32.886 13158 13158 D AndroidRuntime: Shutting down VM

@@ -1,0 +1,27 @@
+     OneStream 1.7.2 Radio, Ton nach 15 s: False ['Radio', '● LIVE · OneBerlinRadio', 'OneBerlin Radio', 'Live', 'Live', 'Anzeige', 'OneBerlin Radio', 'Live']
+     ['12-29 13:04:26.880   472  5222 E NuCachedSource2: source returned error -1010, 0 retries left', '12-29 13:04:26.962  3736  3749 E MediaPlayerNative: error (1, -2147483648)', '12-29 13:04:26.962  3736  3736 E MediaPlayer: Error (1,-2147483648)', '12-29 13:04:30.457   472  5322 E NuCachedSource2: source returned error -1010, 0 retries left', '12-29 13:04:30.479  3736  3749 E MediaPlayerNative: error (1, -2147483648)', '12-29 13:04:30.479  3736  3736 E MediaPlayer: Error (1,-2147483648)']
+     Update von 1.7.2 auf 2.4.0
+OK     umstieg (60 s)
+     Startzeiten in ms: [1668, 1797, 1817, 1482, 1540, 1687, 1178, 1243]
+OK     kaltstart (102 s)
+OK     startseite (39 s)
+OK     album (100 s)
+OK     titel_ohne_album (13 s)
+OK     hoerbuch (30 s)
+     Sender bei Sekunde 42, App 3.3 s daneben
+     nach dem Titelwechsel 3.5 s daneben, es läuft Dark Clouds
+OK     radio (166 s)
+     Sender spielen: 10 von 10 | nicht: []
+OK     sender (102 s)
+OK     suche (15 s)
+OK     offline (57 s)
+OK     download (97 s)
+     Widgets auf dem Startbildschirm: 1
+     Widgets auf dem Startbildschirm: 2
+     Prozess vor dem Antippen: keiner
+     Prozess vor dem Weiterhören: keiner
+     Pause bei 14 s, danach bei 18 s
+OK     widgets (170 s)
+OK     konto (41 s)
+OK     update (40 s)
+OK     kein_absturz (0 s)

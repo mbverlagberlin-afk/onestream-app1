@@ -1,0 +1,27 @@
+     OneStream 1.7.2 Radio, Ton nach 15 s: True ['Radio', '● LIVE · OneBerlinRadio', 'OneBerlin Radio', 'Live', 'Wiedergabefehler (1/-2147483648) – neuer Versuch …', 'Anzeige', 'OneBerlin Radio', 'Live']
+     ['12-29 12:44:41.028  5629  6047 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.playOne(RadioService.kt:179)', '12-29 12:44:41.028  5629  6047 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.loop(RadioService.kt:166)', '12-29 12:44:41.028  5629  6047 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.startRadio$lambda$3(RadioService.kt:120)', '12-29 12:44:41.028  5629  6047 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService.$r8$lambda$WfURI7kvY_Va5pFMvOHT_jkzA4g(Unknown Source:0)', '12-29 12:44:41.028  5629  6047 W MediaPlayer: \tat de.onemultimedia.onestream.RadioService$$ExternalSyntheticLambda4.run(D8$$SyntheticClass:0)', '12-29 12:44:41.028  5629  6047 W MediaPlayer: \tat java.lang.Thread.run(Thread.java:919)']
+     Update von 1.7.2 auf 2.4.0
+OK     umstieg (81 s)
+     Startzeiten in ms: [2289, 37, 1745, 2065, 16, 2040, 41, 29]
+OK     kaltstart (96 s)
+OK     startseite (36 s)
+OK     album (86 s)
+OK     titel_ohne_album (12 s)
+OK     hoerbuch (23 s)
+     Sender bei Sekunde 79, App 3.6 s daneben
+     nach dem Titelwechsel 3.9 s daneben, es läuft Zero Day Hearts
+OK     radio (212 s)
+     Sender spielen: 10 von 10 | nicht: []
+OK     sender (86 s)
+OK     suche (15 s)
+OK     offline (55 s)
+OK     download (82 s)
+     Widgets auf dem Startbildschirm: 1
+     Widgets auf dem Startbildschirm: 2
+     Prozess vor dem Antippen: keiner
+     Prozess vor dem Weiterhören: 13609
+     Pause bei 14 s, danach bei 17 s
+OK     widgets (155 s)
+OK     konto (37 s)
+OK     update (44 s)
+OK     kein_absturz (2 s)

@@ -1,0 +1,20 @@
+     OneStream 1.7.2 Radio, Ton nach 15 s: True ['Radio', '● LIVE · OneBerlinRadio', 'OneBerlin Radio', 'Live', 'Wiedergabefehler (1/-2147483648) – neuer Versuch …', 'Anzeige', 'OneBerlin Radio', 'Live']
+     ['12-29 12:44:55.123   470  5602 E NuCachedSource2: source returned error -1010, 0 retries left', '12-29 12:44:55.160  3962  4602 E MediaPlayerNative: error (1, -2147483648)', '12-29 12:44:55.160  3962  3962 E MediaPlayer: Error (1,-2147483648)', '12-29 12:44:58.672   470  5890 E NuCachedSource2: source returned error -1010, 0 retries left', '12-29 12:44:58.832  3962  4602 E MediaPlayerNative: error (1, -2147483648)', '12-29 12:44:58.832  3962  3962 E MediaPlayer: Error (1,-2147483648)']
+     Update von 1.7.2 auf 2.4.0
+OK     umstieg (73 s)
+     Startzeiten in ms: [2097, 1403, 1467, 1116, 1498, 1432, 1498, 1046]
+OK     kaltstart (126 s)
+OK     startseite (63 s)
+FEHLER album: „Nächster Titel“ nicht gefunden. Sichtbar: ['Zurück', 'Bailando Bajo Estrellas', 'LUNA DEL MAR', 'Album · 2026 · 8 Titel', 'Abspielen', 'Zufällig', 'Album herunterladen', '1', 'Amar Sin Miedo', 'Herunterladen', 'Herunterladen', 'Amar Sin Miedo', 'LUNA DEL MAR', 'Weiterspielen', 'Wiedergabe beenden', 'Start', 'Suche', 'Radio', 'Konto']
+OK     titel_ohne_album (20 s)
+FEHLER hoerbuch: Hörbuch spielt nicht
+FEHLER radio: Radio spielt nicht: (0, 0)
+     Sender spielen: 10 von 10 | nicht: []
+OK     sender (152 s)
+OK     suche (24 s)
+OK     offline (67 s)
+FEHLER download: „Auf dem Handy gespeichert“ nicht gefunden. Sichtbar: ['Zurück', 'Bailando Bajo Estrellas', 'LUNA DEL MAR', 'Album · 2026 · 8 Titel', 'Abspielen', 'Zufällig', 'Album herunterladen', '1', 'Amar Sin Miedo', 'Herunterladen', '2', 'Bailando Bajo Estrellas', 'Herunterladen', '3', 'Corazón Libre', 'Herunterladen', 'Start', 'Suche', 'Radio', 'Konto']
+FEHLER widgets: „Player:“ nicht gefunden. Sichtbar: ['Konto', 'Alles in OneBerlinMusic ist kostenlos. Ein Konto brauchst du dafür nicht. Wenn du auf oneberlinmedia.de eins hast, kannst du dich hier anmelden.', 'E-Mail oder Benutzername', 'Passwort', 'Anmelden', 'Konto anlegen', 'Passwort neu', 'Widget hinzufügen', 'Nach Updates suchen', 'Datenschutz', 'OneBerlinMusic 2.4.0 · früher Klangblick', 'Start', 'Suche', 'Radio', 'Konto']
+FEHLER konto: „Das hat nicht geklappt“ nicht gefunden. Sichtbar: ['Einmal erlauben', 'Android fragt, ob OneBerlinMusic Updates installieren darf. Schalte auf der nächsten Seite „Dieser Quelle vertrauen“ ein und geh zurück. Danach geht es von allein weiter.', 'ABBRECHEN', 'WEITER']
+OK     update (40 s)
+OK     kein_absturz (0 s)
