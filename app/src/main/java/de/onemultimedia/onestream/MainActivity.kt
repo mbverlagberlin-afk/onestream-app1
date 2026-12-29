@@ -70,7 +70,7 @@ class MainActivity : Activity() {
         super.onCreate(state)
         Img.init(this); Downloads.init(this)
         ui = Ui(this)
-        val root = FrameLayout(this).apply { setBackgroundColor(ui.page) }
+        val root = FrameLayout(this).apply { background = ui.glow("#FFE9F3", "#FFFFFF", "#FFFFFF", "#F1ECFF"); if (Build.VERSION.SDK_INT >= 29) isForceDarkAllowed = false }
         val col = ui.col()
         body = FrameLayout(this)
         mini = FrameLayout(this).apply { visibility = View.GONE }
@@ -174,7 +174,7 @@ class MainActivity : Activity() {
     // ---------- Gerüst ----------
 
     private fun buildNav(): View {
-        val bar = ui.row().apply { setPadding(ui.dp(8), ui.dp(4), ui.dp(8), ui.dp(4)) }
+        val bar = ui.row().apply { setBackgroundColor(ui.page); setPadding(ui.dp(8), ui.dp(4), ui.dp(8), ui.dp(4)) }
         listOf(R.drawable.i_home to "Start", R.drawable.i_search to "Suche", R.drawable.i_radio to "Radio", R.drawable.i_person to "Konto").forEachIndexed { i, (icon, name) ->
             val c = ui.asButton(ui.col(Gravity.CENTER)) { select(i) }
             val pic = ui.symbol(icon, ui.muted).apply { setPadding(0, ui.dp(4), 0, ui.dp(4)) }
@@ -228,11 +228,8 @@ class MainActivity : Activity() {
     private fun home(p: Page) {
         val b = p.box
         val head = ui.row()
-        head.addView(FrameLayout(this).apply {
-            background = ui.bg(Color.BLACK, 12); clipToOutline = true
-            addView(ImageView(context).apply { setImageResource(R.drawable.zeichen) }, FrameLayout.LayoutParams(-1, -1))
-        }, ui.lp(48, 48, end = 12))
-        head.addView(ui.text("OneBerlinMusic", 26f, ui.ink, true), ui.lp(0, -2, 1f))
+        head.addView(ImageView(this).apply { setImageResource(R.drawable.zeichen) }, ui.lp(56, 42, end = 10))
+        head.addView(ui.wordmark(25f), ui.lp(0, -2, 1f))
         b.addView(head)
         updateCard()?.let { b.addView(it, ui.lp(-1, -2, top = 16)) }
 
@@ -342,7 +339,7 @@ class MainActivity : Activity() {
 
     private fun liveCard(p: Page): View {
         val c = ui.asButton(ui.col(), null) { if (Playback.mode == Playback.Mode.RADIO) openPlayer() else select(2) }
-        c.background = ui.ripple(ui.brand(28), 28)
+        c.background = ui.ripple(ui.stage(28), 28)
         c.setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(20))
         val r = ui.row()
         val t = ui.col()
@@ -354,8 +351,8 @@ class MainActivity : Activity() {
         val pic = FrameLayout(this)
         r.addView(pic, ui.lp(96, 96))
         c.addView(r)
-        val label = ui.text("", 16f, ui.page, true)
-        val icon = ui.symbol(R.drawable.i_play_arrow, ui.page)
+        val label = ui.text("", 16f, ui.ink, true)
+        val icon = ui.symbol(R.drawable.i_play_arrow, ui.ink)
         val play = ui.asButton(ui.row(), null) { radioToggle() }.apply {
             gravity = Gravity.CENTER; background = ui.ripple(ui.bg(Color.WHITE, 26), 26); minimumHeight = ui.dp(52)
             addView(icon, ui.lp(26, 26, end = 8)); addView(label)
@@ -378,7 +375,7 @@ class MainActivity : Activity() {
         return c
     }
 
-    private fun livePill() = ui.text("●  LIVE", 12f, Color.WHITE, true).apply { background = ui.bg(0x59000000, 12); setPadding(ui.dp(10), ui.dp(5), ui.dp(10), ui.dp(5)) }
+    private fun livePill() = ui.text("●  LIVE", 12f, Color.parseColor("#C4123A"), true).apply { background = ui.bg(Color.WHITE, 14); setPadding(ui.dp(10), ui.dp(5), ui.dp(10), ui.dp(5)) }
 
     private fun radioToggle() { if (Playback.mode == Playback.Mode.RADIO) Playback.toggle(this) else Playback.playRadio(this) }
 
@@ -516,7 +513,7 @@ class MainActivity : Activity() {
     }
 
     private fun field(hintText: String, password: Boolean = false) = EditText(this).apply {
-        hint = hintText; setHintTextColor(ui.muted); setTextColor(ui.ink); textSize = 16f; setSingleLine()
+        hint = hintText; typeface = resources.getFont(R.font.text); setHintTextColor(ui.muted); setTextColor(ui.ink); textSize = 16f; setSingleLine()
         background = ui.bg(ui.card2, 18); setPadding(ui.dp(18), ui.dp(15), ui.dp(18), ui.dp(15))
         if (password) { val f = typeface; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; typeface = f }
     }
@@ -554,8 +551,8 @@ class MainActivity : Activity() {
     private fun stationLogo(s: Radio.Station, radius: Int = 14, pad: Int = 7): View {
         val own = StationLogos.of(s.name)
         if (own == null && s.logo.isNotEmpty()) return ui.cover(s.logo, s.name, radius, 200, R.drawable.i_radio)
-        if (own == null) return ui.text(s.name, 14f, ui.page, true, 2).apply { gravity = Gravity.CENTER; background = ui.bg(Color.WHITE, radius); setPadding(ui.dp(6), 0, ui.dp(6), 0) }
-        val box = FrameLayout(this).apply { background = ui.bg(if (own.dark) Color.BLACK else Color.WHITE, radius); clipToOutline = true }
+        if (own == null) return ui.text(s.name, 14f, ui.ink, true, 2).apply { gravity = Gravity.CENTER; background = ui.bg(Color.WHITE, radius); setPadding(ui.dp(6), 0, ui.dp(6), 0) }
+        val box = FrameLayout(this).apply { background = ui.bg(if (own.dark) ui.ink else Color.WHITE, radius); clipToOutline = true }
         val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setImageResource(own.res); ui.dp(pad).let { setPadding(it, it, it, it) } }
         box.addView(img, FrameLayout.LayoutParams(-1, -1))
         if (s.logo.isNotEmpty()) Img.load(img, s.logo, 300) {}
@@ -714,7 +711,7 @@ class MainActivity : Activity() {
     }
 
     private fun buildMini() {
-        val c = ui.asButton(ui.col(), null) { openPlayer() }.apply { background = ui.ripple(ui.bg(ui.card2, 20), 20); clipToOutline = true }
+        val c = ui.asButton(ui.col(), null) { openPlayer() }.apply { background = ui.ripple(ui.bg(ui.page, 20), 20); clipToOutline = true; elevation = ui.dp(8).toFloat() }
         val r = ui.row().apply { setPadding(ui.dp(10), ui.dp(8), ui.dp(6), ui.dp(8)) }
         val pic = FrameLayout(this)
         r.addView(pic, ui.lp(46, 46, end = 12))
@@ -722,7 +719,7 @@ class MainActivity : Activity() {
         val name = ui.text("", 15f, ui.ink, true, 1); val sub = ui.text("", 13f, ui.muted, false, 1)
         t.addView(name); t.addView(sub)
         r.addView(t, ui.lp(0, -2, 1f))
-        val btn = ui.iconButton(R.drawable.i_pause, "Pause", pad = 10) { Playback.toggle(this) }
+        val btn = ui.iconButton(R.drawable.i_pause, "Pause", Color.WHITE, 10) { Playback.toggle(this) }.apply { background = ui.ripple(ui.brand(40), 40) }
         r.addView(btn, ui.lp(48, 48))
         val close = ui.iconButton(R.drawable.i_close, "Wiedergabe beenden", ui.muted, 13) { Playback.stop() }
         r.addView(close, ui.lp(48, 48))
@@ -730,7 +727,7 @@ class MainActivity : Activity() {
         val line = Progress(this, ui.brand(0))
         c.addView(line, LinearLayout.LayoutParams(-1, ui.dp(3)))
         miniLine = line
-        mini.addView(c, FrameLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(10), ui.dp(4), ui.dp(10), ui.dp(2)) })
+        mini.addView(c, FrameLayout.LayoutParams(-1, -2).apply { setMargins(ui.dp(10), ui.dp(4), ui.dp(10), ui.dp(8)) })
         var shown: String? = null
         miniRefresh = {
             name.text = Playback.title
@@ -766,7 +763,7 @@ class MainActivity : Activity() {
         if (Playback.mode == Playback.Mode.NONE) return
         hideKeyboard()
         playerBox.removeAllViews()
-        playerBox.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#5A1450"), Color.parseColor("#2A1048"), ui.page))
+        playerBox.background = ui.glow("#FFD6E5", "#FBF7FF", "#DCE7FF", "#E6DAFF")
         val sv = ScrollView(this).apply { isFillViewport = true; isVerticalScrollBarEnabled = false }
         val c = ui.col(Gravity.CENTER_HORIZONTAL).apply { setPadding(ui.dp(24), ui.dp(8), ui.dp(24), ui.dp(24)) }
         sv.addView(c)
@@ -797,7 +794,7 @@ class MainActivity : Activity() {
         var dragging = false
         val bar = SeekBar(this).apply {
             max = 1000; contentDescription = "Stelle im Titel"
-            progressTintList = ColorStateList.valueOf(ui.accent); thumbTintList = ColorStateList.valueOf(Color.WHITE); progressBackgroundTintList = ColorStateList.valueOf(Color.WHITE)
+            progressTintList = ColorStateList.valueOf(ui.accent); thumbTintList = ColorStateList.valueOf(ui.accent); progressBackgroundTintList = ColorStateList.valueOf(ui.muted)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar, v: Int, user: Boolean) {
                     if (!user) return
@@ -815,7 +812,7 @@ class MainActivity : Activity() {
         val keys = ui.row().apply { gravity = Gravity.CENTER }
         val shuffle = ui.iconButton(R.drawable.i_shuffle, "Zufällige Reihenfolge") { Playback.toggleShuffle() }
         val prev = ui.iconButton(R.drawable.i_skip_previous, "Vorheriger Titel", pad = 8) { Playback.prev() }
-        val play = ui.roundButton(R.drawable.i_pause, "Pause", Color.WHITE, ui.page, 18) { Playback.toggle(this) }
+        val play = ui.roundButton(R.drawable.i_pause, "Pause", ui.accent, Color.WHITE, 18) { Playback.toggle(this) }.apply { background = ui.ripple(ui.brand(60), 60) }
         val next = ui.iconButton(R.drawable.i_skip_next, "Nächster Titel", pad = 8) { Playback.next() }
         val repeat = ui.iconButton(R.drawable.i_repeat, "Wiederholen") { Playback.cycleRepeat() }
         keys.addView(shuffle, ui.lp(48, 48)); keys.addView(prev, ui.lp(56, 56, start = 6)); keys.addView(play, ui.lp(76, 76, start = 10, end = 10)); keys.addView(next, ui.lp(56, 56, end = 6)); keys.addView(repeat, ui.lp(48, 48))

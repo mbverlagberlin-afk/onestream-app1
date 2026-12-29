@@ -34,7 +34,6 @@ frei.save(P('logo.png'), optimize=True); frei.resize((512, 512), G).save(P('logo
 rund(zeichen.resize((512, 512), G), .22).save(P('zeichen-512.png'), optimize=True)
 R = P('..', 'app/src/main/res')
 os.makedirs(R + '/drawable-nodpi', exist_ok=True)
-zeichen.resize((192, 192), G).save(R + '/drawable-nodpi/zeichen.png', optimize=True)
 # App-Symbol: Die sichtbaren 72 von 108 dp zeigen das ganze Logo, auch bei runden Symbolen bleibt die Schrift vollständig
 v = Image.new('RGB', (648, 648), GRUND); v.paste(voll.resize((432, 432), G), (108, 108))
 os.makedirs(R + '/drawable-nodpi', exist_ok=True); v.save(R + '/drawable-nodpi/ic_logo.png', optimize=True)

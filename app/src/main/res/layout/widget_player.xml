@@ -10,9 +10,9 @@
             android:maxLines="1" android:text="Live hören" android:textColor="@color/muted" android:textSize="13sp" />
     </LinearLayout>
     <ImageButton android:id="@+id/prev" android:layout_width="40dp" android:layout_height="48dp" android:background="?android:selectableItemBackgroundBorderless"
-        android:contentDescription="Vorheriger Titel" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/i_skip_previous" android:visibility="gone" />
-    <ImageButton android:id="@+id/play" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:background="@drawable/w_round"
-        android:contentDescription="Abspielen" android:padding="11dp" android:scaleType="fitCenter" android:src="@drawable/i_play_arrow" android:tint="@color/page" />
+        android:contentDescription="Vorheriger Titel" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/i_skip_previous" android:tint="@color/ink" android:visibility="gone" />
+    <ImageButton android:id="@+id/play" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:background="@drawable/w_play"
+        android:contentDescription="Abspielen" android:padding="11dp" android:scaleType="fitCenter" android:src="@drawable/i_play_arrow" android:tint="#FFFFFF" />
     <ImageButton android:id="@+id/next" android:layout_width="40dp" android:layout_height="48dp" android:background="?android:selectableItemBackgroundBorderless"
-        android:contentDescription="Nächster Titel" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/i_skip_next" android:visibility="gone" />
+        android:contentDescription="Nächster Titel" android:padding="8dp" android:scaleType="fitCenter" android:src="@drawable/i_skip_next" android:tint="@color/ink" android:visibility="gone" />
 </LinearLayout>

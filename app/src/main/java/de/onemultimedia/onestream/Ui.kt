@@ -3,7 +3,8 @@ package de.onemultimedia.onestream
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.Typeface
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.TextUtils
@@ -27,7 +28,10 @@ class Ui(private val act: Activity) {
     private val brandA = act.getColor(R.color.brand_a)
     private val brandB = act.getColor(R.color.brand_b)
     private val brandC = act.getColor(R.color.brand_c)
-    private val bold = Typeface.create("sans-serif-medium", Typeface.BOLD)
+    private val brandD = act.getColor(R.color.brand_d)
+    private val normal = act.resources.getFont(R.font.text)
+    private val bold = act.resources.getFont(R.font.fett)
+    private val italic = act.resources.getFont(R.font.kursiv)
 
     fun dp(v: Int) = (v * act.resources.displayMetrics.density + 0.5f).toInt()
     fun lp(w: Int, h: Int, weight: Float = 0f, top: Int = 0, end: Int = 0, start: Int = 0, bottom: Int = 0) =
@@ -35,15 +39,28 @@ class Ui(private val act: Activity) {
 
     fun bg(color: Int, radius: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat() }
     fun brand(radius: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(brandA, brandB, brandC)).apply { cornerRadius = dp(radius).toFloat() }
-    fun ripple(under: GradientDrawable, radius: Int) = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), under, bg(Color.WHITE, radius))
+    /** Große Fläche für das Radio, mit Blau wie auf der Website. */
+    fun stage(radius: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(brandA, brandB, brandC, brandD)).apply { cornerRadius = dp(radius).toFloat() }
+    /** Zarter Farbschein hinter Seite und Player. */
+    fun glow(vararg colors: String) = GradientDrawable(GradientDrawable.Orientation.TL_BR, colors.map(Color::parseColor).toIntArray())
+    fun ripple(under: GradientDrawable, radius: Int) = RippleDrawable(ColorStateList.valueOf(0x337A3CFF), under, bg(Color.WHITE, radius))
 
     fun col(gravity: Int = Gravity.NO_GRAVITY) = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; this.gravity = gravity }
     fun row() = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
 
     fun text(t: String, size: Float, color: Int = ink, strong: Boolean = false, lines: Int = 0) = TextView(act).apply {
-        text = t; textSize = size; setTextColor(color)
-        if (strong) typeface = bold
+        text = t; textSize = size; setTextColor(color); typeface = if (strong) bold else normal
         if (lines > 0) { maxLines = lines; ellipsize = TextUtils.TruncateAt.END }
+    }
+
+    /** Schriftzug wie im Logo: OneBerlin in Tinte, Music kursiv im Farbverlauf. */
+    fun wordmark(size: Float) = row().apply {
+        contentDescription = "OneBerlinMusic"
+        addView(text("OneBerlin", size, ink, true, 1).apply { letterSpacing = -.04f; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+        addView(text("Music", size, brandB, true, 1).apply {
+            typeface = italic; letterSpacing = -.04f; setPadding(0, 0, dp(3), 0); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            paint.shader = LinearGradient(0f, 0f, paint.measureText("Music"), 0f, intArrayOf(brandA, brandB, brandC), null, Shader.TileMode.CLAMP)
+        })
     }
 
     fun heading(t: String) = text(t, 20f, ink, true).apply { setPadding(0, dp(28), 0, dp(12)); isAccessibilityHeading(this) }
@@ -72,14 +89,14 @@ class Ui(private val act: Activity) {
         asButton(symbol(res, color).apply { setPadding(dp(pad), dp(pad), dp(pad), dp(pad)); background = ripple(bg(fill, 60), 60) }, desc, click)
 
     /** Großer Knopf über die ganze Breite: mit Farbverlauf für das Wichtigste, sonst ruhig. */
-    fun button(t: String, primary: Boolean = true, click: () -> Unit) = asButton(text(t, 16f, Color.WHITE, true).apply {
+    fun button(t: String, primary: Boolean = true, click: () -> Unit) = asButton(text(t, 16f, if (primary) Color.WHITE else ink, true).apply {
         gravity = Gravity.CENTER; setPadding(dp(20), dp(15), dp(20), dp(15))
         background = ripple(if (primary) brand(28) else bg(card2, 28), 28)
     }, null, click)
 
-    fun chip(t: String, on: Boolean, click: () -> Unit) = asButton(text(t, 14f, if (on) page else ink, true).apply {
+    fun chip(t: String, on: Boolean, click: () -> Unit) = asButton(text(t, 14f, if (on) Color.WHITE else ink, true).apply {
         gravity = Gravity.CENTER; setPadding(dp(18), 0, dp(18), 0); minHeight = dp(44)
-        background = ripple(bg(if (on) Color.WHITE else card2, 22), 22); isSelected = on
+        background = ripple(bg(if (on) ink else card2, 22), 22); isSelected = on
     }, null, click)
 
     /** Cover mit runden Ecken. Ohne Bild erscheint eine farbige Fläche mit Symbol, je Name in einer anderen Farbe. */
@@ -93,7 +110,7 @@ class Ui(private val act: Activity) {
         return box
     }
 
-    private val pairs = listOf("#7B2FF7" to "#C63BB5", "#C01A8C" to "#E0203A", "#3F2BD8" to "#8B3DFF", "#A3246E" to "#E0203A", "#4B1FA8" to "#B0329B", "#1D4E9E" to "#7B2FF7")
+    private val pairs = listOf("#7A3CFF" to "#D01C93", "#D01C93" to "#EE2A46", "#2F6BFF" to "#7A3CFF", "#B51FB0" to "#EE2A46", "#5B35F0" to "#C81FA0", "#1F6FE0" to "#8A3CFF")
     fun gradientFor(name: String, radius: Int): GradientDrawable {
         val (a, b) = pairs[(name.hashCode() and 0x7fffffff) % pairs.size]
         return GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor(a), Color.parseColor(b))).apply { cornerRadius = dp(radius).toFloat() }
